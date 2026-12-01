@@ -7,6 +7,4 @@ edition = "2021"
 
 [dependencies]
 aoc-macro = { path = "../aoc-macro" }
-
-binary-heap-plus = "0.5.0"
 num-traits = "0.2.17"

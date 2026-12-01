@@ -16,7 +16,6 @@ name = "aoc"
 version = "0.1.0"
 dependencies = [
  "aoc-macro",
- "binary-heap-plus",
  "num-traits",
 ]
 
@@ -177,6 +176,7 @@ name = "d01-dusty-shed"
 version = "0.1.0"
 dependencies = [
  "aoc",
+ "rustc-hash",
 ]
 
 [[package]]

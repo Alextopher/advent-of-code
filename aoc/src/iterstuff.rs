@@ -1,8 +1,6 @@
 //! `iterstuff` implements some useful iterator adapters.
 use std::cmp::Ordering;
 
-use binary_heap_plus::BinaryHeap;
-
 impl<T: ?Sized> IterJunk for T where T: Iterator {}
 
 pub trait IterJunk: Iterator {
@@ -11,7 +9,7 @@ pub trait IterJunk: Iterator {
     ///
     /// If there are less than k elements in the iterator, it returns all of them.
     ///
-    /// Only requires O(k) space, and O(n log k) time.
+    /// Only requires O(k) space (at most 2k elements are buffered), and O(n) time.
     ///
     /// # Examples
     ///
@@ -26,30 +24,58 @@ pub trait IterJunk: Iterator {
     /// assert!(smallest.contains(&2));
     /// assert!(smallest.contains(&-3));
     /// ```
-    fn k_smallest_by<F>(mut self, k: usize, cmp: F) -> std::vec::IntoIter<<Self as Iterator>::Item>
+    fn k_smallest_by<F>(self, k: usize, mut cmp: F) -> std::vec::IntoIter<<Self as Iterator>::Item>
     where
         Self: Sized,
-        F: Fn(&Self::Item, &Self::Item) -> std::cmp::Ordering,
+        F: FnMut(&Self::Item, &Self::Item) -> std::cmp::Ordering,
     {
-        // Keep a max heap of the smallest k elements
-        let mut heap = BinaryHeap::with_capacity_by(k, &cmp);
-        heap.extend(self.by_ref().take(k));
+        if k == 0 {
+            return Vec::new().into_iter();
+        }
 
-        for x in self {
-            let mut top = heap.peek_mut().unwrap();
-            if cmp(&x, &top) == Ordering::Less {
-                *top = x;
+        // Buffered selection: collect candidates into a buffer of up to 2k elements. Whenever it
+        // fills, `select_nth_unstable_by` (guaranteed O(len)) moves the k smallest to the front and
+        // we drop the rest. After a selection, `buf[k - 1]` is the largest kept element, so it acts
+        // as a threshold: the hot path is a single comparison against it, and anything that isn't
+        // strictly smaller is discarded without updating the buffer.
+        //
+        // This so mostly stolen from later versions of itertools which has an improvement over my former
+        // binary heap implementation.
+        let mut iter = self.fuse();
+        let cap = k.saturating_mul(2);
+        let mut buf = Vec::with_capacity(cap.min(iter.size_hint().0));
+        buf.extend(iter.by_ref().take(cap));
+
+        if buf.len() > k {
+            buf.select_nth_unstable_by(k - 1, &mut cmp);
+            buf.truncate(k);
+        }
+
+        if buf.len() == k {
+            for x in iter {
+                if cmp(&x, &buf[k - 1]) == Ordering::Less {
+                    buf.push(x);
+                    if buf.len() == cap {
+                        buf.select_nth_unstable_by(k - 1, &mut cmp);
+                        buf.truncate(k);
+                    }
+                }
+            }
+
+            if buf.len() > k {
+                buf.select_nth_unstable_by(k - 1, &mut cmp);
+                buf.truncate(k);
             }
         }
 
-        heap.into_vec().into_iter()
+        buf.into_iter()
     }
 
     /// `k_largest_by` is a function that returns the k largest elements of an iterator **unsorted**
     /// according to a comparator function. If there are less than k elements in the iterator, it
     /// returns all of them.
     ///
-    /// Only requires O(k) space, and O(n log k) time.
+    /// Only requires O(k) space (at most 2k elements are buffered), and O(n) time.
     ///
     /// # Examples
     /// ```
@@ -62,10 +88,10 @@ pub trait IterJunk: Iterator {
     /// assert!(largest.contains(&-4));
     /// assert!(largest.contains(&3));
     /// ```
-    fn k_largest_by<F>(self, k: usize, cmp: F) -> std::vec::IntoIter<<Self as Iterator>::Item>
+    fn k_largest_by<F>(self, k: usize, mut cmp: F) -> std::vec::IntoIter<<Self as Iterator>::Item>
     where
         Self: Sized,
-        F: Fn(&Self::Item, &Self::Item) -> std::cmp::Ordering,
+        F: FnMut(&Self::Item, &Self::Item) -> std::cmp::Ordering,
     {
         self.k_smallest_by(k, |a, b| cmp(b, a))
     }
@@ -73,7 +99,7 @@ pub trait IterJunk: Iterator {
     /// `k_smallest` is a function that returns the k smallest elements of an iterator **unsorted**.
     /// If there are less than k elements in the iterator, it returns all of them.
     ///
-    /// Only requires O(k) space, and O(n log k) time.
+    /// Only requires O(k) space (at most 2k elements are buffered), and O(n) time.
     ///
     /// # Examples
     /// ```
@@ -97,7 +123,7 @@ pub trait IterJunk: Iterator {
     /// `k_largest` is a function that returns the k largest elements of an iterator **unsorted**.
     /// If there are less than k elements in the iterator, it returns all of them.
     ///
-    /// Only requires O(k) space, and O(n log k) time.
+    /// Only requires O(k) space (at most 2k elements are buffered), and O(n) time.
     ///
     /// # Examples
     /// ```
@@ -121,7 +147,7 @@ pub trait IterJunk: Iterator {
     /// `k_smallest_by_key` is a function that returns the k smallest elements of an iterator **unsorted**
     /// according to a key function. If there are less than k elements in the iterator, it returns all of them.
     ///
-    /// Only requires O(k) space, and O(n log k) time.
+    /// Only requires O(k) space (at most 2k elements are buffered), and O(n) time.
     ///
     /// # Examples
     /// ```
@@ -134,10 +160,14 @@ pub trait IterJunk: Iterator {
     /// assert!(smallest.contains(&2));
     /// assert!(smallest.contains(&-3));
     /// ```
-    fn k_smallest_by_key<F, K>(self, k: usize, f: F) -> std::vec::IntoIter<<Self as Iterator>::Item>
+    fn k_smallest_by_key<F, K>(
+        self,
+        k: usize,
+        mut f: F,
+    ) -> std::vec::IntoIter<<Self as Iterator>::Item>
     where
         Self: Sized,
-        F: Fn(&Self::Item) -> K,
+        F: FnMut(&Self::Item) -> K,
         K: Ord,
     {
         self.k_smallest_by(k, |a, b| f(a).cmp(&f(b)))
@@ -146,7 +176,7 @@ pub trait IterJunk: Iterator {
     /// `k_largest_by_key` is a function that returns the k largest elements of an iterator **unsorted**
     /// according to a key function. If there are less than k elements in the iterator, it returns all of them.
     ///
-    /// Only requires O(k) space, and O(n log k) time.
+    /// Only requires O(k) space (at most 2k elements are buffered), and O(n) time.
     ///
     /// # Examples
     /// ```
@@ -159,10 +189,14 @@ pub trait IterJunk: Iterator {
     /// assert!(largest.contains(&-4));
     /// assert!(largest.contains(&3));
     /// ```
-    fn k_largest_by_key<F, K>(self, k: usize, f: F) -> std::vec::IntoIter<<Self as Iterator>::Item>
+    fn k_largest_by_key<F, K>(
+        self,
+        k: usize,
+        mut f: F,
+    ) -> std::vec::IntoIter<<Self as Iterator>::Item>
     where
         Self: Sized,
-        F: Fn(&Self::Item) -> K,
+        F: FnMut(&Self::Item) -> K,
         K: Ord,
     {
         self.k_largest_by(k, |a, b| f(a).cmp(&f(b)))
