@@ -1,5 +1,3 @@
-use std::i32;
-
 use aoc::{input_str, time};
 
 const WIDTH: u32 = 101;

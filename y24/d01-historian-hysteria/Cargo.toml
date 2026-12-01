@@ -7,5 +7,3 @@ edition = "2021"
 
 [dependencies]
 aoc = { path = "../../aoc" }
-radsort = "0.1.1"
-rayon = "1.10.0"

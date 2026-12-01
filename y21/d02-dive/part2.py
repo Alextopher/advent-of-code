@@ -3,7 +3,7 @@ pos = 0
 aim = 0
 
 with open("input.txt") as f:
-    for line in f.readlines():
+    for line in f:
         s = line.split(" ")
 
         if s[0] == "forward":
@@ -13,5 +13,5 @@ with open("input.txt") as f:
             aim += int(s[1])
         if s[0] == "up":
             aim -= int(s[1])
-    
+
     print (depth * pos)

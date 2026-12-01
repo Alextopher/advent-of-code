@@ -7,4 +7,3 @@ edition = "2021"
 
 [dependencies]
 aoc = { path = "../../aoc" }
-smallvec = "1.11.2"

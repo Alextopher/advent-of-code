@@ -228,8 +228,8 @@ pub trait IterJunk: Iterator {
     /// specified function. If several elements are equally minimum, the first element
     /// is returned. If the iterator is empty, `None` is returned.
     ///
-    /// This differs from the standard library's `min_by_key` which returns the last
-    /// element when there are ties.
+    /// This matches the standard library's `min_by_key`, which also returns the first
+    /// element when there are ties (unlike `max_by_key`, which returns the last).
     ///
     /// # Examples
     ///
@@ -240,9 +240,9 @@ pub trait IterJunk: Iterator {
     /// let result = a.iter().enumerate().min_by_key_first(|&(_, &val)| val);
     /// assert_eq!(result, Some((2, &1))); // First occurrence of 1
     ///
-    /// // Compare with standard min_by_key which returns the last occurrence:
+    /// // Standard min_by_key also returns the first occurrence:
     /// let std_result = a.iter().enumerate().min_by_key(|&(_, &val)| val);
-    /// assert_eq!(std_result, Some((4, &1))); // Last occurrence of 1
+    /// assert_eq!(std_result, Some((2, &1)));
     /// ```
     fn min_by_key_first<B, F>(self, mut f: F) -> Option<Self::Item>
     where
