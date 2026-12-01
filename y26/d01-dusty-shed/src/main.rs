@@ -1,37 +1,33 @@
-use std::{cmp::Reverse, collections::HashMap};
+use std::collections::HashMap;
 
+use aoc::IterJunk;
 use aoc::input_str;
 
-fn part1(input: &str) -> u64 {
-    let mut map = HashMap::new();
-    for n in input.lines().map(|l| l.parse::<u64>().unwrap()) {
-        *map.entry(n).or_insert(0) += 1;
-    }
-    // get the 3 most common
-    let mut counts: Vec<_> = map.into_iter().collect();
-    counts.sort_by_key(|(_, count)| Reverse(*count));
-    counts.iter().take(3).map(|(n, _)| n).product()
+fn part1(counts: &HashMap<u64, u64>) -> u64 {
+    counts.iter().k_largest(3).map(|(k, _)| *k).product()
 }
 
-fn part2(input: &str) -> u64 {
+fn part2(counts: &HashMap<u64, u64>) -> u64 {
+    counts.iter().k_smallest(3).map(|(k, _)| *k).product()
+}
+
+fn count(input: &str) -> HashMap<u64, u64> {
     let mut map = HashMap::new();
     for n in input.lines().map(|l| l.parse::<u64>().unwrap()) {
         *map.entry(n).or_insert(0) += 1;
     }
-    // get the 3 least common
-    let mut counts: Vec<_> = map.into_iter().collect();
-    counts.sort_by_key(|(_, count)| *count);
-    counts.iter().take(3).map(|(n, _)| n).product()
+    map
 }
 
 pub fn main() {
     let input = input_str!(2026, 1);
+    let counts = count(&input);
 
     let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(&input));
+    println!("Part 1: {}", part1(&counts));
     println!("Time: {:?}", start.elapsed());
 
     let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(&input));
+    println!("Part 2: {}", part2(&counts));
     println!("Time: {:?}", start.elapsed());
 }
