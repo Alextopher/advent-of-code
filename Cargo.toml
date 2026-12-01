@@ -72,4 +72,6 @@ members = [
     "y25/d08-playground",
     "y25/d09-movie-theater",
     "y25/d12-christmas-tree-farm",
+
+    "y26/d01-dusty-shed",
 ]
