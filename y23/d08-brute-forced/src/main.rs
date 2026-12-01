@@ -101,7 +101,7 @@ impl Graph {
         let time = std::time::Instant::now();
 
         // Each thread offsets itself by its index.
-        let mut handles = Vec::new();
+        let mut handles: Vec<thread::JoinHandle<()>> = Vec::new();
         for index in 0..threads {
             let small = self.lookup.clone();
             let large = large.clone();

@@ -232,7 +232,7 @@ impl Graph {
         nodes.retain(|(node, _)| !path.contains(*node as u8));
 
         // Sort nodes by rate in descending order
-        nodes.sort_by(|a, b| b.1.cmp(&a.1));
+        nodes.sort_by_key(|a| std::cmp::Reverse(a.1));
 
         for (_, rate) in nodes {
             reward += rate * time;
@@ -276,7 +276,7 @@ impl Graph {
                         max = path.get_reward();
                     }
                 } else {
-                    next.extend(children.into_iter());
+                    next.extend(children);
                 }
             }
 

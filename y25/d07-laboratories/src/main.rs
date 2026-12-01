@@ -83,11 +83,11 @@ fn main() {
     let input = input_str!(2025, 7);
 
     let time = std::time::Instant::now();
-    println!("Part 1: {}", part1(&input));
+    println!("Part 1: {}", part1(input));
     println!("Time: {:?}", time.elapsed());
 
     let time = std::time::Instant::now();
-    println!("Part 2: {}", part2(&input));
+    println!("Part 2: {}", part2(input));
     println!("Time: {:?}", time.elapsed());
 }
 
@@ -98,12 +98,12 @@ mod tests {
     #[test]
     fn test_part1() {
         let input = input_str!(2025, 7);
-        assert_eq!(part1(&input), 1550);
+        assert_eq!(part1(input), 1550);
     }
 
     #[test]
     fn test_part2() {
         let input = input_str!(2025, 7);
-        assert_eq!(part2(&input), 9897897326778);
+        assert_eq!(part2(input), 9897897326778);
     }
 }

@@ -2,7 +2,9 @@ use std::collections::{HashMap, HashSet};
 
 use aoc::{input_str, time};
 
-fn parse(input: &str) -> (HashMap<u8, Vec<(isize, isize)>>, (usize, usize)) {
+type Antennas = HashMap<u8, Vec<(isize, isize)>>;
+
+fn parse(input: &str) -> (Antennas, (usize, usize)) {
     let mut map = HashMap::<u8, Vec<_>>::new();
     let mut bounds = (0, 0);
     for (y, line) in input.lines().enumerate() {
@@ -10,7 +12,7 @@ fn parse(input: &str) -> (HashMap<u8, Vec<(isize, isize)>>, (usize, usize)) {
             bounds.0 = bounds.0.max(x);
             bounds.1 = bounds.1.max(y);
 
-            if b == '.' as u8 {
+            if b == b'.' {
                 continue;
             }
 

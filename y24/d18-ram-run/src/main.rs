@@ -108,11 +108,11 @@ fn main() {
     let input = input_str!(2024, 18);
 
     let time = std::time::Instant::now();
-    println!("Part 1: {}", part1(&input, 1024, 70).unwrap());
+    println!("Part 1: {}", part1(input, 1024, 70).unwrap());
     println!("Time: {:?}", time.elapsed());
 
     let time = std::time::Instant::now();
-    println!("Part 2: {}", part2(&input, 70));
+    println!("Part 2: {}", part2(input, 70));
     println!("Time: {:?}", time.elapsed());
 }
 
@@ -123,12 +123,12 @@ mod tests {
     #[test]
     fn test_part1() {
         let example = "5,4\n4,2\n4,5\n3,0\n2,1\n6,3\n2,4\n1,5\n0,6\n3,3\n2,6\n5,1\n1,2\n5,5\n2,5\n6,5\n1,4\n0,4\n6,4\n1,1\n6,1\n1,0\n0,5\n1,6\n2,0";
-        assert_eq!(part1(&example, 12, 6), Some(22));
+        assert_eq!(part1(example, 12, 6), Some(22));
     }
 
     #[test]
     fn test_part2() {
         let example = "5,4\n4,2\n4,5\n3,0\n2,1\n6,3\n2,4\n1,5\n0,6\n3,3\n2,6\n5,1\n1,2\n5,5\n2,5\n6,5\n1,4\n0,4\n6,4\n1,1\n6,1\n1,0\n0,5\n1,6\n2,0";
-        assert_eq!(part2(&example, 6), "6,1");
+        assert_eq!(part2(example, 6), "6,1");
     }
 }

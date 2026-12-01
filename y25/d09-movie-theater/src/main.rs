@@ -141,7 +141,7 @@ fn part2(input: &str) -> u64 {
             rectangles.push((area, x1, y1, x2, y2));
         }
     }
-    rectangles.sort_by(|a, b| b.0.cmp(&a.0)); // Sort by area descending
+    rectangles.sort_by_key(|a| std::cmp::Reverse(a.0)); // Sort by area descending
 
     // Track points that have failed validation to avoid checking rectangles containing them
     let failed_points = Mutex::new(HashSet::new());

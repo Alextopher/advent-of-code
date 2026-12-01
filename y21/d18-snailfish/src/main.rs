@@ -4,12 +4,11 @@ use std::rc::{Rc, Weak};
 use aoc::input_str;
 use itertools::Itertools;
 
+type Link = Rc<RefCell<SnailfishNumber>>;
+
 #[derive(Debug)]
 enum SnailfishValue {
-    Pair {
-        left: Rc<RefCell<SnailfishNumber>>,
-        right: Rc<RefCell<SnailfishNumber>>,
-    },
+    Pair { left: Link, right: Link },
     Value(u32),
 }
 
@@ -22,7 +21,7 @@ impl SnailfishValue {
         matches!(self, SnailfishValue::Value(_))
     }
 
-    fn as_pair(&self) -> Option<(&Rc<RefCell<SnailfishNumber>>, &Rc<RefCell<SnailfishNumber>>)> {
+    fn as_pair(&self) -> Option<(&Link, &Link)> {
         match self {
             SnailfishValue::Pair { left, right } => Some((left, right)),
             _ => None,

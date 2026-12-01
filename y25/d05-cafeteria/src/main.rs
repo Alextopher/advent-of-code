@@ -45,7 +45,7 @@ fn part1(input: &str) -> usize {
         .collect::<Vec<_>>();
 
     // sort ranges by start value
-    ranges.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+    ranges.sort_unstable_by_key(|a| a.0);
     ingredients.sort_unstable();
 
     let mut fresh = 0;
@@ -83,7 +83,7 @@ fn part2(input: &str) -> u64 {
     }
 
     // sort ranges by start value
-    ranges.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+    ranges.sort_unstable_by_key(|a| a.0);
 
     let first = (0, *ranges.first().unwrap());
 

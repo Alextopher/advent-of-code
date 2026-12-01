@@ -13,7 +13,7 @@ fn part1(input: &str) -> u64 {
         })
         .reduce(|acc, line| {
             acc.into_iter()
-                .zip(line.into_iter())
+                .zip(line)
                 .map(|((a1, a2), (b1, b2))| ((a1 + b1), (a2 * b2)))
                 .collect::<Vec<_>>()
         })
@@ -24,7 +24,7 @@ fn part1(input: &str) -> u64 {
         .last()
         .unwrap()
         .split_whitespace()
-        .zip(acc.into_iter())
+        .zip(acc)
         .map(|(op, (sum, prod))| match op {
             "*" => prod,
             "+" => sum,
@@ -79,8 +79,8 @@ pub fn transpose_text(input: &str) -> String {
     let mut out = Vec::new();
     for col in 0..max_len {
         let mut new_line = String::new();
-        for row in 0..matrix.len() {
-            new_line.push(matrix[row][col]);
+        for row in &matrix {
+            new_line.push(row[col]);
         }
         out.push(new_line.trim_end().to_string());
     }
@@ -92,11 +92,11 @@ fn main() {
     let input = input_str!(2025, 6);
 
     let time = std::time::Instant::now();
-    println!("Part 1: {}", part1(&input));
+    println!("Part 1: {}", part1(input));
     println!("Time: {:?}", time.elapsed());
 
     let time = std::time::Instant::now();
-    println!("Part 2: {}", part2(&input));
+    println!("Part 2: {}", part2(input));
     println!("Time: {:?}", time.elapsed());
 }
 

@@ -63,7 +63,7 @@ fn quadrant(x: u32, y: u32) -> Option<i32> {
 fn part1(input: &str) -> usize {
     let (q1, q2, q3, q4) = input
         .lines()
-        .map(|l| parse_input(l))
+        .map(parse_input)
         .map(|(p, v)| simulate_p1(p, v))
         .filter_map(|p| quadrant(p.0, p.1))
         .fold((0, 0, 0, 0), |(q1, q2, q3, q4), quad| match quad {
@@ -81,8 +81,10 @@ fn step((x, y): (u32, u32), (vx, vy): (u32, u32)) -> (u32, u32) {
     ((x + vx) % WIDTH, (y + vy) % HEIGHT)
 }
 
-fn part2(input: &str) -> (usize, Vec<((u32, u32), (u32, u32))>) {
-    let mut robots: Vec<_> = input.lines().map(|l| parse_input(l)).collect();
+type Robot = ((u32, u32), (u32, u32));
+
+fn part2(input: &str) -> (usize, Vec<Robot>) {
+    let mut robots: Vec<_> = input.lines().map(parse_input).collect();
     let mut min_robots = vec![];
     let mut min_score = i32::MAX;
     let mut best_i = 0;
