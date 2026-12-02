@@ -180,6 +180,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "d02-fulminating-farmland"
+version = "0.1.0"
+dependencies = [
+ "aoc",
+]
+
+[[package]]
 name = "d05-cafeteria"
 version = "0.1.0"
 dependencies = [
