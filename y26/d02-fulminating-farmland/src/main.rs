@@ -1,53 +1,83 @@
+#![feature(test)]
+extern crate test;
+
 use aoc::input_str;
 
-fn part1(input: &str) -> usize {
-    let mut roygbv = "roygbv".chars().cycle().enumerate().skip(1);
-
-    let mut pos = 0;
-    for c in input.chars().filter(|c| "roygbv".contains(*c)) {
-        if let Some((i, _)) = roygbv.by_ref().find(|(_, d)| c == *d) {
-            pos = i;
-        }
+/// Maps a color byte to its index in "roygbv"
+const INDEX: [usize; 256] = {
+    let colors = *b"roygbv";
+    let mut table = [0usize; 256];
+    let mut i = 0;
+    while i < 6 {
+        table[colors[i] as usize] = i;
+        i += 1;
     }
+    table
+};
 
-    pos
+/// 6x6 table indexed by [prev_index][next_index]
+const DISTANCES: [[u8; 6]; 6] = {
+    let mut table = [[0u8; 6]; 6];
+    let mut i = 0;
+    while i < 6 {
+        let mut j = 0;
+        while j < 6 {
+            table[i][j] = if i == j {
+                6
+            } else if i < j {
+                (j - i) as u8
+            } else {
+                (6 - (i - j)) as u8
+            };
+            j += 1;
+        }
+        i += 1;
+    }
+    table
+};
+
+fn part1(input: &str) -> usize {
+    let mut current = 0;
+    let mut total = 0usize;
+    for &b in input.as_bytes() {
+        let next = INDEX[b as usize];
+        total += DISTANCES[current][next] as usize;
+        current = next;
+    }
+    total
 }
 
 fn part2(input: &str) -> usize {
-    // every repeated color grants us 6 distance
+    let mut seen = [false; 6];
     let mut distance = 0;
-    let mut happens_at_least_once = [false; 6];
 
-    let c_to_i = |c: char| "roygbv".chars().position(|d| c == d).unwrap();
-    for c in input.chars().filter(|c| "roygbv".contains(*c)) {
-        if happens_at_least_once[c_to_i(c)] {
+    for &b in input.as_bytes() {
+        let i = INDEX[b as usize];
+        if seen[i] {
             distance += 6;
+        } else {
+            seen[i] = true;
         }
-        happens_at_least_once[c_to_i(c)] = true;
     }
 
-    let i_to_c = |i: usize| "roygbv".chars().nth(i).unwrap();
-    // convert happens_at_least_once to a string
-    let mut remaining = happens_at_least_once
-        .iter()
-        .enumerate()
-        .filter(|(_, b)| **b)
-        .map(|(i, _)| i_to_c(i));
-
-    // the chars after the 1st need to be reversed
-    // so "roygbv" becomes "rvbgyo"
-    let reordered: String = remaining
-        .by_ref()
-        .next()
+    // Visit the seen colors: the first one, then the rest in reverse,
+    // so "roygbv" becomes "rvbgyo".
+    let first = seen.iter().position(|&s| s);
+    let rest_start = first.map_or(6, |f| f + 1);
+    let order = first
         .into_iter()
-        .chain(remaining.rev())
-        .collect();
+        .chain((rest_start..6).rev().filter(|&i| seen[i]));
 
-    distance + part1(&reordered)
+    let mut current = 0;
+    for i in order {
+        distance += DISTANCES[current][i] as usize;
+        current = i;
+    }
+    distance
 }
 
 fn main() {
-    let input = input_str!(2026, 2);
+    let input = input_str!(2026, 2).trim();
 
     let start = std::time::Instant::now();
     println!("Part 1: {}", part1(input));
@@ -76,8 +106,12 @@ mod tests {
         assert_eq!(part2("vrvbvg"), 33);
         assert_eq!(part2("groovyyoyo"), 55);
         assert_eq!(part2("roygbvroygbvroygbv"), 103);
+    }
 
-        let input = input_str!(2026, 2);
-        assert!(part2(input) > 3362);
+    #[test]
+    fn test_answers() {
+        let input = input_str!(2026, 2).trim();
+        assert_eq!(part1(input), 3362);
+        assert_eq!(part2(input), 5509);
     }
 }
