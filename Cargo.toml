@@ -73,5 +73,5 @@ members = [
     "y25/d09-movie-theater",
     "y25/d12-christmas-tree-farm",
 
-    "y26/d01-dusty-shed", "y26/d02-fulminating-farmland",
+    "y26/d01-dusty-shed", "y26/d02-fulminating-farmland", "y26/d03-foggy-forest",
 ]
