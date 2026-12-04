@@ -1,27 +1,20 @@
 use aoc::input_str;
+use itertools::Itertools;
 
-fn part1_inner(line: &[u8]) -> Option<usize> {
-    'length: for length in 1..=line.len() {
-        let mut instructions = vec![b'?'; length];
-        for (i, &c) in line.iter().enumerate().filter(|(_, c)| **c != b'?') {
-            let m = i % length;
-            if instructions[m] == b'?' {
-                instructions[m] = c;
-            } else if instructions[m] != c {
-                continue 'length;
-            }
-        }
-        return Some(instructions.len());
-    }
-    None
+fn solve_barcode(line: &[u8]) -> Option<usize> {
+    (1..=line.len()).find(|&n| {
+        (0..n).all(|r| {
+            line[r..]
+                .iter()
+                .step_by(n)
+                .filter(|&&c| c != b'?')
+                .all_equal()
+        })
+    })
 }
 
 fn part1(input: &[u8]) -> usize {
-    input
-        .split(|&c| c == b'\n')
-        .map(part1_inner)
-        .flatten()
-        .sum()
+    input.split(|&c| c == b'\n').filter_map(solve_barcode).sum()
 }
 
 fn part2(input: &[u8]) -> usize {
@@ -30,7 +23,8 @@ fn part2(input: &[u8]) -> usize {
         .copied()
         .filter(|c| !c.is_ascii_whitespace())
         .collect();
-    part1_inner(&barcode).unwrap_or(0)
+
+    solve_barcode(&barcode).unwrap_or(0)
 }
 
 use std::hint::black_box;
@@ -72,10 +66,17 @@ mod tests {
         ];
         for (input, expected) in inputs {
             assert_eq!(
-                part1_inner(input.as_bytes()),
+                solve_barcode(input.as_bytes()),
                 Some(expected),
                 "input: {input}"
             );
         }
+    }
+
+    #[test]
+    fn part2() {
+        let input = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
+
+        assert_eq!(solve_barcode(input.as_bytes()), Some(16), "input: {input}");
     }
 }
