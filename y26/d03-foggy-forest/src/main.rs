@@ -1,26 +1,24 @@
-use std::collections::HashSet;
-
 use aoc::input_str;
 use itertools::Itertools;
+use rustc_hash::FxHashSet;
 
 fn part1(input: &str) -> usize {
-    let rows: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
-    let is_set = |x: usize, y: usize| rows.get(y).and_then(|r| r.get(x)) == Some(&b'#');
+    let mut n = 0;
+    let mut grid: FxHashSet<(usize, usize)> = FxHashSet::default();
+    for (y, line) in input.lines().enumerate() {
+        n = y + 1;
+        grid.extend(line.bytes().positions(|c| c == b'#').map(|x| (x, y)));
+    }
 
-    // Axis-aligned squares have exactly one top edge: a pair (x1, x2) in the
-    // same row.
-    //
-    // So we look at pairs of points within a row, then look for the bottom corners
-    // `x2 - x1` rows below for membership.
-    rows.iter()
-        .enumerate()
-        .map(|(y, row)| {
-            let xs: Vec<usize> = row.iter().positions(|&c| c == b'#').collect();
-            xs.iter()
-                .array_combinations()
-                .filter(|&[&x1, &x2]| {
-                    let d = x2 - x1;
-                    is_set(x1, y + d) && is_set(x2, y + d)
+    // Every axis-aligned square has exactly one top-left corner, so for each `#`
+    // try every side length `d` and check the other three corners.
+    grid.iter()
+        .map(|&(x, y)| {
+            (1..n - x.max(y))
+                .filter(|&d| {
+                    grid.contains(&(x + d, y))
+                        && grid.contains(&(x, y + d))
+                        && grid.contains(&(x + d, y + d))
                 })
                 .count()
         })
@@ -28,7 +26,7 @@ fn part1(input: &str) -> usize {
 }
 
 fn part2(input: &str) -> usize {
-    let grid: HashSet<(i64, i64)> = input
+    let grid: FxHashSet<(i64, i64)> = input
         .lines()
         .enumerate()
         .flat_map(|(y, line)| {
@@ -49,7 +47,7 @@ fn part2(input: &str) -> usize {
     // to avoid double-counting
     vertexes
         .iter()
-        .array_combinations()
+        .array_combinations::<2>()
         .filter(|&[&(x1, y1), &(x2, y2)]| {
             let (dx, dy) = (x2 - x1, y2 - y1);
             (dx > 0 && dy >= 0)

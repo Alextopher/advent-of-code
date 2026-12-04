@@ -31,7 +31,7 @@ use std::hint::black_box;
 use std::time::Instant;
 
 fn time<T>(label: &str, f: impl Fn() -> T) -> T {
-    const N: u32 = 100;
+    const N: u32 = 1000;
     let result = f(); // warm-up, and gives us the answer
     let start = Instant::now();
     for _ in 0..N {
