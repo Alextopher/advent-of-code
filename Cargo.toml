@@ -2,7 +2,8 @@
 resolver = "2"
 members = [
     "aoc",
-    "aoc-macro", "y21/d18-snailfish",
+    "aoc-macro",
+    "y21/d18-snailfish",
 
     "y22/d01-calorie-counting",
     "y22/d02-rock-paper-scissors",
@@ -47,6 +48,7 @@ members = [
     "y23/d14-parabolic-reflector-dish",
     "y23/d15-lens-library",
     "y23/d16-the-floor-will-be-lava",
+    "y23/d17-clumsy-crucible",
 
     "y24/d01-historian-hysteria",
     "y24/d05-print-queue",
@@ -58,9 +60,11 @@ members = [
     "y24/d12-garden-groups",
     "y24/d13-claw-contraption",
     "y24/d14-restroom-redoubt",
-    "y24/d17-chronospatial-computer", "y24/d18-ram-run",
+    "y24/d17-chronospatial-computer",
+    "y24/d18-ram-run",
 
-    "y25/d06-trash-compactor", "y25/d07-laboratories",
+    "y25/d06-trash-compactor",
+    "y25/d07-laboratories",
     "y24/d15-warehouse-woes",
     "y24/d16-reindeer-maze",
 
@@ -73,5 +77,8 @@ members = [
     "y25/d09-movie-theater",
     "y25/d12-christmas-tree-farm",
 
-    "y26/d01-dusty-shed", "y26/d02-fulminating-farmland", "y26/d03-foggy-forest", "y26/d04-perilous-pier",
+    "y26/d01-dusty-shed",
+    "y26/d02-fulminating-farmland",
+    "y26/d03-foggy-forest",
+    "y26/d04-perilous-pier",
 ]

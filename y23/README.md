@@ -44,11 +44,11 @@ Graph Cycle, Shoelace Theorem
 
 ### Day 11 - Cosmic Expansion
 
-A very sparse graph
+A _very_ sparse graph
 
 ### Day 12 - Hot Springs
 
-Finite Automata,
+Finite Automata
 
 ### Day 13 - Point of Incidence
 
@@ -67,6 +67,8 @@ Homemade `HashMap`
 BFS
 
 ### Day 17
+
+Dijkstra's Algorithm with a twist on a states
 
 ### Day 18
 

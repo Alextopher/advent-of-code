@@ -247,6 +247,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "d17-clumsy-crucible"
+version = "0.1.0"
+dependencies = [
+ "aoc",
+]
+
+[[package]]
 name = "d18-snailfish"
 version = "0.1.0"
 dependencies = [
