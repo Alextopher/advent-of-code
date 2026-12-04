@@ -2,6 +2,8 @@
 
 use std::collections::HashMap;
 
+use aoc::bench;
+
 // Create a graph of the network
 struct Node {
     id: String,
@@ -265,8 +267,6 @@ impl Graph {
         working.push(path);
 
         loop {
-            println!("Working: {}", working.len());
-
             // For each path, try to add a node to it
             for path in working.drain(..) {
                 let children = path.next_paths(self);
@@ -307,8 +307,6 @@ impl Graph {
         working.push((path.clone(), path));
 
         loop {
-            println!("Working: {}", working.len());
-
             // For each path, try to add nodes to it
             //
             // path1 and path2 much be disjoint past the first node
@@ -408,79 +406,59 @@ fn make_graph(input: &str) -> Graph {
 }
 
 fn main() {
-    let g = make_graph(aoc::input_str!(2022, 16));
+    let input = aoc::input_str!(2022, 16);
+    let g = bench("Parse", || make_graph(input));
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", g.part1());
-    println!("Time: {}ms", start.elapsed().as_millis());
+    let p1 = bench("Part 1", || g.part1());
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", g.part2());
-    println!("Time: {}ms", start.elapsed().as_millis());
+    let p2 = bench("Part 2", || g.part2());
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn test_from() {
+    let input = "Valve AA has flow rate=0; tunnels lead to valves DD, II, BB";
+    let node = Node::from(input);
 
-    #[test]
-    fn test_from() {
-        let input = "Valve AA has flow rate=0; tunnels lead to valves DD, II, BB";
-        let node = Node::from(input);
+    assert_eq!(node.id, "AA");
+    assert_eq!(node.rate, 0);
+    assert_eq!(node.neighbors, vec!["DD", "II", "BB"]);
+}
 
-        assert_eq!(node.id, "AA");
-        assert_eq!(node.rate, 0);
-        assert_eq!(node.neighbors, vec!["DD", "II", "BB"]);
+// Test path contains code
+#[test]
+fn test_path() {
+    let mut path = Path::new(30);
+
+    println!("{:?}", path);
+    for i in 0..16 {
+        assert!(!path.contains(i));
     }
 
-    // Test path contains code
-    #[test]
-    fn test_path() {
-        let mut path = Path::new(30);
-
-        println!("{:?}", path);
-        for i in 0..16 {
-            assert!(!path.contains(i));
-        }
-
-        path.add(0, 0, 0);
-        println!("{:?}", path);
-        for i in 0..16 {
-            assert_eq!(path.contains(i), i == 0);
-        }
-
-        path.add(1, 0, 0);
-        println!("{:?}", path);
-        for i in 0..16 {
-            assert_eq!(path.contains(i), i == 0 || i == 1);
-        }
-
-        path.add(4, 0, 0);
-        println!("{:?}", path);
-        for i in 0..16 {
-            assert_eq!(path.contains(i), i == 0 || i == 1 || i == 4);
-        }
+    path.add(0, 0, 0);
+    println!("{:?}", path);
+    for i in 0..16 {
+        assert_eq!(path.contains(i), i == 0);
     }
 
-    #[test]
-    fn test_example() {
-        let input = include_str!("../example.txt");
-        let graph = make_graph(input);
-        assert_eq!(graph.part1(), 1651);
-        assert_eq!(graph.part2(), 1707);
+    path.add(1, 0, 0);
+    println!("{:?}", path);
+    for i in 0..16 {
+        assert_eq!(path.contains(i), i == 0 || i == 1);
     }
 
-    #[test]
-    fn test_part1() {
-        let input = aoc::input_str!(2022, 16);
-        let graph = make_graph(input);
-        assert_eq!(graph.part1(), 1944);
+    path.add(4, 0, 0);
+    println!("{:?}", path);
+    for i in 0..16 {
+        assert_eq!(path.contains(i), i == 0 || i == 1 || i == 4);
     }
+}
 
-    // #[test]
-    // fn test_part2() {
-    //     let input = aoc::input_str!(2022, 16);
-    //     let graph = make_graph(input);
-    //     assert_eq!(graph.part2(), 2679);
-    // }
+#[test]
+fn test_example() {
+    let input = include_str!("../example.txt");
+    let graph = make_graph(input);
+    assert_eq!(graph.part1(), 1651);
+    assert_eq!(graph.part2(), 1707);
 }

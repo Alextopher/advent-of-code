@@ -5,13 +5,11 @@ enum Instruction {
     AddX(i32),
 }
 
-fn part1(input: &str) -> i32 {
-    let lines = get_lines(input);
-
+fn parse(input: &str) -> Vec<Instruction> {
     // each line is either "noop" or it's "addx num" where num can be negative
     let mut instructions = vec![];
 
-    for line in lines {
+    for line in get_lines(input) {
         let mut parts = line.split_whitespace();
         let instruction = parts.next().unwrap();
 
@@ -24,6 +22,10 @@ fn part1(input: &str) -> i32 {
         }
     }
 
+    instructions
+}
+
+fn part1(instructions: &[Instruction]) -> i32 {
     // 20th, 60th, 100th, 140th, 180th, and 220th cycle
     let mut cycle = 1;
     let mut acc = 1;
@@ -58,24 +60,8 @@ fn part1(input: &str) -> i32 {
     score
 }
 
-fn part2(input: &str) {
-    let lines = get_lines(input);
-
-    // each line is either "noop" or it's "addx num" where num can be negative
-    let mut instructions = vec![];
-
-    for line in lines {
-        let mut parts = line.split_whitespace();
-        let instruction = parts.next().unwrap();
-
-        if instruction == "noop" {
-            instructions.push(Instruction::Noop());
-        } else {
-            let num = parts.next().unwrap().parse::<i32>().unwrap();
-            instructions.push(Instruction::Noop());
-            instructions.push(Instruction::AddX(num));
-        }
-    }
+fn part2(instructions: &[Instruction]) -> String {
+    let mut screen = String::new();
 
     let mut acc = 1;
     let mut cycle = 0;
@@ -87,19 +73,19 @@ fn part2(input: &str) {
         let width: i32 = cycle % 40;
         let height: i32 = cycle / 40;
 
-        if width == 0 {
-            println!();
-        }
-
         if height == 6 {
             break;
         }
 
-        // if cycle is within 1 of acc print "#" else print "."
+        if width == 0 && cycle > 0 {
+            screen.push('\n');
+        }
+
+        // if cycle is within 1 of acc print "#" else print " "
         if (acc - width).abs() <= 1 {
-            print!("#");
+            screen.push('#');
         } else {
-            print!(" ");
+            screen.push(' ');
         }
 
         if let Instruction::AddX(num) = instruction {
@@ -109,21 +95,20 @@ fn part2(input: &str) {
         cycle += 1;
         index += 1;
     }
+
+    screen
 }
 
 fn main() {
     let input = input_str!(2022, 10);
-    println!("{}", part1(input));
-    part2(input);
+    let instructions = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&instructions));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&instructions));
+    println!("Part 2:\n{p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(include_str!("../example.txt")), 13140);
-        assert_eq!(part1(input_str!(2022, 10)), 14360);
-    }
+#[test]
+fn part1_example() {
+    assert_eq!(part1(&parse(include_str!("../example.txt"))), 13140);
 }

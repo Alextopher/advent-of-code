@@ -250,25 +250,12 @@ fn parse(input: &str) -> Vec<(HandType, u32, u32)> {
 }
 
 pub fn part1(input: &str) -> u32 {
-    let time = std::time::Instant::now();
     let mut data = parse(input);
-    let parsed = time.elapsed();
 
-    let time = std::time::Instant::now();
     data.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-    let sorted = time.elapsed();
 
-    let time = std::time::Instant::now();
-    let answer = data
-        .iter()
+    data.iter()
         .zip(1..)
         .map(|((_, _, bid), i)| bid * i)
-        .sum::<u32>();
-    let summed = time.elapsed();
-
-    println!("parsed: {:?}", parsed);
-    println!("sorted: {:?}", sorted);
-    println!("summed: {:?}", summed);
-
-    answer
+        .sum::<u32>()
 }

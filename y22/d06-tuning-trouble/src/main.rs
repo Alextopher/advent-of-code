@@ -1,10 +1,6 @@
-use std::time::Instant;
-
 use aoc::*;
 
-fn solution(line: &str) -> (usize, usize) {
-    let mut time = Instant::now();
-
+fn part1(line: &str) -> usize {
     // find the index of first window of 4 unique characters
     let part1 = line
         .as_bytes()
@@ -14,11 +10,11 @@ fn solution(line: &str) -> (usize, usize) {
         .unwrap()
         .0;
 
-    // print the answer and the time it took to find it
-    println!("{} {:?}", part1 + 4, time.elapsed());
+    part1 + 4
+}
 
+fn part2(line: &str) -> usize {
     // groups of 14 characters
-    time = Instant::now();
     let part2 = line
         .as_bytes()
         .windows(14)
@@ -27,10 +23,7 @@ fn solution(line: &str) -> (usize, usize) {
         .unwrap()
         .0;
 
-    // print the answer and the time it took to find it
-    println!("{} {:?}", part2 + 14, time.elapsed());
-
-    (part1 + 4, part2 + 14)
+    part2 + 14
 }
 
 // Since every character is lowercase ASCII we can use a bitset to check if all characters are unique
@@ -47,27 +40,27 @@ fn lowercase_all_unique<T: Iterator<Item = u8>>(iter: T) -> bool {
 }
 
 fn main() {
-    solution(get_lines(input_str!(2022, 6)).next().unwrap().as_str());
+    let line = input_str!(2022, 6).lines().next().unwrap();
+    let p1 = bench("Part 1", || part1(line));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(line));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_examples() {
+    assert_eq!(part1("mjqjpqmgbljsphdztnvjfqwrcgsmlb"), 7);
+    assert_eq!(part1("bvwbjplbgvbhsrlpgdmjqwftvncz"), 5);
+    assert_eq!(part1("nppdvjthqldpwncqszvftbrmjlhg"), 6);
+    assert_eq!(part1("nznrnfrfntjfmvfwmzdfjlvtqnbhcprsg"), 10);
+    assert_eq!(part1("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw"), 11);
+}
 
-    #[test]
-    fn test_input() {
-        assert_eq!(
-            solution(get_lines(input_str!(2022, 6)).next().unwrap().as_str()),
-            (1198, 3120)
-        );
-    }
-
-    #[test]
-    fn test_examples() {
-        assert_eq!(solution("mjqjpqmgbljsphdztnvjfqwrcgsmlb"), (7, 19));
-        assert_eq!(solution("bvwbjplbgvbhsrlpgdmjqwftvncz"), (5, 23));
-        assert_eq!(solution("nppdvjthqldpwncqszvftbrmjlhg"), (6, 23));
-        assert_eq!(solution("nznrnfrfntjfmvfwmzdfjlvtqnbhcprsg"), (10, 29));
-        assert_eq!(solution("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw"), (11, 26));
-    }
+#[test]
+fn part2_examples() {
+    assert_eq!(part2("mjqjpqmgbljsphdztnvjfqwrcgsmlb"), 19);
+    assert_eq!(part2("bvwbjplbgvbhsrlpgdmjqwftvncz"), 23);
+    assert_eq!(part2("nppdvjthqldpwncqszvftbrmjlhg"), 23);
+    assert_eq!(part2("nznrnfrfntjfmvfwmzdfjlvtqnbhcprsg"), 29);
+    assert_eq!(part2("zcfzfwzzqfrljwzlrfnpqdbhtmscgvjw"), 26);
 }

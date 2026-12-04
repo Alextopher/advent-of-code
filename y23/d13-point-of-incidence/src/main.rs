@@ -1,6 +1,6 @@
 use std::iter::repeat;
 
-use aoc::{input_str, IterJunk};
+use aoc::{bench, input_str, IterJunk};
 use itertools::Itertools;
 
 // Read in 2d array of ash and rocks
@@ -149,59 +149,56 @@ impl std::fmt::Display for Map {
     }
 }
 
-fn main() {
-    let input = input_str!(2023, 13);
-
+fn parse(input: &str) -> Vec<Map> {
     // Each map uses multiple lines, maps are separated by a blank line
-    let start = std::time::Instant::now();
-    let maps = input.split("\n\n").map(Map::from_str).collect_vec();
-    println!("Parsed: {:?}", start.elapsed());
-
-    // Part 1 - sum the mirror values
-    let start = std::time::Instant::now();
-    let sum: usize = maps.iter().map(|m| m.detect_mirror()).sum();
-    println!("Part 1: {}", sum);
-    println!("Part 1: {:?}", start.elapsed());
-
-    // Part 2 - sum the mirror values with the smudge
-    let start = std::time::Instant::now();
-    let sum: usize = maps.iter().map(|m| m.detect_with_smudge(1)).sum();
-    println!("Part 2: {}", sum);
-    println!("Part 2: {:?}", start.elapsed());
+    input.split("\n\n").map(Map::from_str).collect_vec()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+// Sum the mirror values
+fn part1(maps: &[Map]) -> usize {
+    maps.iter().map(|m| m.detect_mirror()).sum()
+}
 
-    #[test]
-    fn test_map() {
-        let input = "#.##..##.\n..#.##.#.\n##......#\n##......#\n..#.##.#.\n..##..##.\n#.#.##.#.";
-        let map = Map::from_str(input);
+// Sum the mirror values with the smudge
+fn part2(maps: &[Map]) -> usize {
+    maps.iter().map(|m| m.detect_with_smudge(1)).sum()
+}
 
-        assert_eq!(map.width, 9);
-        assert_eq!(map.height, 7);
+fn main() {
+    let input = input_str!(2023, 13);
+    let maps = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&maps));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&maps));
+    println!("Part 2: {p2}");
+}
 
-        // Detect the mirror
-        assert_eq!(map.detect_mirror(), 5);
+#[test]
+fn map() {
+    let input = "#.##..##.\n..#.##.#.\n##......#\n##......#\n..#.##.#.\n..##..##.\n#.#.##.#.";
+    let map = Map::from_str(input);
 
-        let input = "#...##..#\n#....#..#\n..##..###\n#####.##.\n#####.##.\n..##..###\n#....#..#";
-        let map = Map::from_str(input);
+    assert_eq!(map.width, 9);
+    assert_eq!(map.height, 7);
 
-        assert_eq!(map.width, 9);
-        assert_eq!(map.height, 7);
+    // Detect the mirror
+    assert_eq!(map.detect_mirror(), 5);
 
-        // Detect the mirror
-        assert_eq!(map.detect_mirror(), 400);
-    }
+    let input = "#...##..#\n#....#..#\n..##..###\n#####.##.\n#####.##.\n..##..###\n#....#..#";
+    let map = Map::from_str(input);
 
-    #[test]
-    fn test_regressions() {
-        let input = "##.#.##...####.\n#####..#...##..\n##.##.#.#####.#\n.##.#..##..##..\n###..#.#####.#.\n###..#.#####.#.\n.##.#..##..##..\n##.##.#.#####.#\n#####..#...##..\n##.#.##..#####.\n...#...#....###\n##.#.###.###..#\n..#.###.#.#....\n####...#.#.#...\n.#..#....##.#.#\n....####.###.##\n....####.###.##";
-        let map = Map::from_str(input);
+    assert_eq!(map.width, 9);
+    assert_eq!(map.height, 7);
 
-        // Detect the mirror (row 4)
-        println!("{} {}", map.width, map.height);
-        assert_eq!(map.detect_mirror(), 1600);
-    }
+    // Detect the mirror
+    assert_eq!(map.detect_mirror(), 400);
+}
+
+#[test]
+fn regressions() {
+    let input = "##.#.##...####.\n#####..#...##..\n##.##.#.#####.#\n.##.#..##..##..\n###..#.#####.#.\n###..#.#####.#.\n.##.#..##..##..\n##.##.#.#####.#\n#####..#...##..\n##.#.##..#####.\n...#...#....###\n##.#.###.###..#\n..#.###.#.#....\n####...#.#.#...\n.#..#....##.#.#\n....####.###.##\n....####.###.##";
+    let map = Map::from_str(input);
+
+    // Detect the mirror (row 4)
+    assert_eq!(map.detect_mirror(), 1600);
 }

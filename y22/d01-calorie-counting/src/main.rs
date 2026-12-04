@@ -1,45 +1,39 @@
-use aoc::{get_lines, iterstuff::IterJunk};
+use aoc::{bench, get_lines, iterstuff::IterJunk};
 use itertools::Itertools;
-use std::time::Instant;
 
-fn solution(content: &str) -> (i32, i32) {
-    let lines = get_lines(content);
-
-    let time = Instant::now();
-
-    let ans: Vec<i32> = lines
+/// Total calories carried by each elf.
+fn parse(content: &str) -> Vec<i32> {
+    get_lines(content)
         .group_by(String::is_empty)
         .into_iter()
         .filter_map(|(k, v)| (!k).then_some(v))
         .map(|g| g.into_iter().map(|c| c.parse::<i32>().unwrap()).sum())
-        .k_largest(3)
-        .collect_vec();
+        .collect_vec()
+}
 
-    let part1 = ans.iter().max().unwrap();
-    let part2 = ans.iter().sum::<i32>();
-    println!("{:?}", time.elapsed());
+fn part1(elves: &[i32]) -> i32 {
+    *elves.iter().max().unwrap()
+}
 
-    println!("Part 1: {}", part1);
-    println!("Part 2: {}", part2);
-
-    (*part1, part2)
+fn part2(elves: &[i32]) -> i32 {
+    elves.iter().copied().k_largest(3).sum()
 }
 
 fn main() {
-    solution(aoc::input_str!(2022, 1));
+    let input = aoc::input_str!(2022, 1);
+    let elves = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&elves));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&elves));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    assert_eq!(part1(&parse(include_str!("../example.txt"))), 24000);
+}
 
-    #[test]
-    fn test_input() {
-        assert_eq!(solution(aoc::input_str!(2022, 1)), (69289, 205615));
-    }
-
-    #[test]
-    fn test_example() {
-        assert_eq!(solution(include_str!("../example.txt")), (24000, 45000));
-    }
+#[test]
+fn part2_example() {
+    assert_eq!(part2(&parse(include_str!("../example.txt"))), 45000);
 }

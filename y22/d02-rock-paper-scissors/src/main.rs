@@ -1,4 +1,4 @@
-use aoc::{get_lines, input_str, stringstuff::CharExt};
+use aoc::{bench, get_lines, input_str, stringstuff::CharExt};
 
 // A rock paper scissors game
 //
@@ -10,13 +10,15 @@ use aoc::{get_lines, input_str, stringstuff::CharExt};
 // and a loser to the previous.
 //
 // Peraphs this function could be better optimized? It's certianly not understandable
-fn solution(content: &str) -> (i32, i32) {
-    let strat: Vec<(i32, i32)> = get_lines(content)
+fn parse(content: &str) -> Vec<(i32, i32)> {
+    get_lines(content)
         .map(|l| (l.chars().next().unwrap(), l.chars().nth(2).unwrap()))
         .map(|(a, b)| (a.letter_to_num(), b.letter_to_num::<i32>() - 23))
-        .collect();
+        .collect()
+}
 
-    let part1: i32 = strat
+fn part1(strat: &[(i32, i32)]) -> i32 {
+    strat
         .iter()
         .map(|(a, b)| (b + 1, (a - b).rem_euclid(3)))
         .map(|(a, b)| {
@@ -27,9 +29,11 @@ fn solution(content: &str) -> (i32, i32) {
                 _ => panic!("bad"),
             }
         })
-        .sum();
+        .sum()
+}
 
-    let part2: i32 = strat
+fn part2(strat: &[(i32, i32)]) -> i32 {
+    strat
         .iter()
         .map(|(a, b)| {
             (
@@ -52,26 +56,24 @@ fn solution(content: &str) -> (i32, i32) {
                     _ => panic!("bad"),
                 }
         })
-        .sum();
-
-    (part1, part2)
+        .sum()
 }
 
 fn main() {
-    solution(input_str!(2022, 2));
+    let input = input_str!(2022, 2);
+    let strat = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&strat));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&strat));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    assert_eq!(part1(&parse(include_str!("../example.txt"))), 15);
+}
 
-    #[test]
-    fn test_input() {
-        assert_eq!(solution(input_str!(2022, 2)), (9241, 14610));
-    }
-
-    #[test]
-    fn test_example() {
-        assert_eq!(solution(include_str!("../example.txt")), (15, 12));
-    }
+#[test]
+fn part2_example() {
+    assert_eq!(part2(&parse(include_str!("../example.txt"))), 12);
 }

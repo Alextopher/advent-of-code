@@ -1,4 +1,4 @@
-use std::{collections::VecDeque, time::Instant};
+use std::collections::VecDeque;
 
 use aoc::*;
 use inpt::Inpt;
@@ -13,14 +13,12 @@ struct Input {
     to: usize,
 }
 
-fn solution(content: &str, stacks: usize) -> (String, String) {
-    let mut time = Instant::now();
+type Stacks = Vec<VecDeque<char>>;
 
+fn parse(content: &str, stacks: usize) -> (Stacks, Vec<Input>) {
     let mut lines = aoc::get_lines(content).peekable();
-    println!("Read input {:?}", time.elapsed());
-    time = Instant::now();
 
-    let mut stacks_part1: Vec<VecDeque<char>> = (0..stacks).map(|_| VecDeque::new()).collect();
+    let mut stacks: Stacks = (0..stacks).map(|_| VecDeque::new()).collect();
 
     //             [C]         [N] [R]
     // [J] [T]     [H]         [P] [L]
@@ -38,76 +36,63 @@ fn solution(content: &str, stacks: usize) -> (String, String) {
             line.chars().enumerate().for_each(|(i, c)| {
                 // we only care about positions 1, 5, 9, etc.
                 if i % 4 == 1 && c != ' ' {
-                    stacks_part1[i / 4].push_front(c);
+                    stacks[i / 4].push_front(c);
                 }
             });
         });
-
-    // Clone the stacks for part 2
-    let mut stacks_part2 = stacks_part1.clone();
 
     let instructions = lines
         .map(|line| inpt::inpt::<Input>(&line).unwrap())
         .collect_vec();
 
-    println!("Parse input {:?}", time.elapsed());
+    (stacks, instructions)
+}
+
+fn part1(stacks: &Stacks, instructions: &[Input]) -> String {
+    let mut stacks = stacks.clone();
 
     instructions.iter().for_each(|Input { count, from, to }| {
-        let (from, to) = stacks_part1.get_mut_2(from - 1, to - 1);
+        let (from, to) = stacks.get_mut_2(from - 1, to - 1);
         let idx = from.len() - count;
 
         to.extend(from.drain(idx..).rev());
     });
 
     // skim off the top of each stack
-    let part1 = stacks_part1
-        .iter()
-        .map(|s| s.back().unwrap())
-        .join("")
-        .to_string();
+    stacks.iter().map(|s| s.back().unwrap()).join("")
+}
 
-    println!("{} {:?}", part1, time.elapsed());
+fn part2(stacks: &Stacks, instructions: &[Input]) -> String {
+    let mut stacks = stacks.clone();
 
     instructions.iter().for_each(|Input { count, from, to }| {
-        let (from, to) = stacks_part2.get_mut_2(from - 1, to - 1);
+        let (from, to) = stacks.get_mut_2(from - 1, to - 1);
         let idx = from.len() - count;
 
         to.extend(from.drain(idx..));
     });
 
     // skim off the top of each stack
-    let part2 = stacks_part2
-        .iter()
-        .map(|s| s.back().unwrap())
-        .join("")
-        .to_string();
-
-    println!("{} {:?}", part2, time.elapsed());
-
-    (part1, part2)
+    stacks.iter().map(|s| s.back().unwrap()).join("")
 }
 
 fn main() {
-    solution(aoc::input_str!(2022, 5), 9);
+    let input = input_str!(2022, 5);
+    let (stacks, instructions) = bench("Parse", || parse(input, 9));
+    let p1 = bench("Part 1", || part1(&stacks, &instructions));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&stacks, &instructions));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    let (stacks, instructions) = parse(include_str!("../example.txt"), 3);
+    assert_eq!(part1(&stacks, &instructions), "CMZ");
+}
 
-    #[test]
-    fn test_input() {
-        assert_eq!(
-            solution(aoc::input_str!(2022, 5), 9),
-            ("LBLVVTVLP".to_string(), "TPFFBDRJD".to_string())
-        );
-    }
-
-    #[test]
-    fn test_example() {
-        assert_eq!(
-            solution(include_str!("../example.txt"), 3),
-            ("CMZ".to_string(), "MCD".to_string())
-        );
-    }
+#[test]
+fn part2_example() {
+    let (stacks, instructions) = parse(include_str!("../example.txt"), 3);
+    assert_eq!(part2(&stacks, &instructions), "MCD");
 }

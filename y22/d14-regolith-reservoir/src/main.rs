@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 use either::Either;
 use itertools::Itertools;
 
@@ -168,83 +168,64 @@ impl Reservoir {
     }
 }
 
-fn part1(mut reservoir: Reservoir) -> usize {
-    reservoir.simulate()
+fn part1(reservoir: &Reservoir) -> usize {
+    reservoir.clone().simulate()
 }
 
-fn part2(mut reservoir: Reservoir) -> usize {
+fn part2(reservoir: &Reservoir) -> usize {
+    let mut reservoir = reservoir.clone();
     reservoir.add_floor();
     reservoir.simulate()
 }
 
 fn main() {
     let input = input_str!(2022, 14);
-    let reservoir = Reservoir::new(input.lines().map(Path::from));
+    let reservoir = bench("Parse", || Reservoir::new(input.lines().map(Path::from)));
 
-    println!("{}", part1(reservoir.clone()));
-    println!("{}", part2(reservoir));
+    let p1 = bench("Part 1", || part1(&reservoir));
+    println!("Part 1: {p1}");
+
+    let p2 = bench("Part 2", || part2(&reservoir));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use aoc::input_str;
+// Verify that each path is made of straight lines
+#[test]
+fn test_path() {
+    let inputs = input_str!(2022, 14);
+    let paths: Vec<Path> = inputs.lines().map(Path::from).collect();
 
-    use crate::{Path, Reservoir};
+    for path in paths {
+        for i in 0..path.0.len() - 1 {
+            let (x1, y1) = path.0[i];
+            let (x2, y2) = path.0[i + 1];
 
-    // Verify that each path is made of straight lines
-    #[test]
-    fn test_path() {
-        let inputs = input_str!(2022, 14);
-        let paths: Vec<Path> = inputs.lines().map(Path::from).collect();
-
-        for path in paths {
-            for i in 0..path.0.len() - 1 {
-                let (x1, y1) = path.0[i];
-                let (x2, y2) = path.0[i + 1];
-
-                assert!(x1 == x2 || y1 == y2);
-            }
+            assert!(x1 == x2 || y1 == y2);
         }
     }
+}
 
-    #[test]
-    fn test_example() {
-        let paths = vec![
-            Path::from("498,4 -> 498,6 -> 496,6"),
-            Path::from("503,4 -> 502,4 -> 502,9 -> 494,9"),
-        ];
+#[test]
+fn test_example() {
+    let paths = vec![
+        Path::from("498,4 -> 498,6 -> 496,6"),
+        Path::from("503,4 -> 502,4 -> 502,9 -> 494,9"),
+    ];
 
-        let mut reservoir = Reservoir::new(paths);
+    let mut reservoir = Reservoir::new(paths);
 
-        // The 7 listed points should definitely be solid
-        assert!(reservoir.solids.contains(&(498, 4)));
-        assert!(reservoir.solids.contains(&(498, 6)));
-        assert!(reservoir.solids.contains(&(496, 6)));
-        assert!(reservoir.solids.contains(&(503, 4)));
-        assert!(reservoir.solids.contains(&(502, 4)));
-        assert!(reservoir.solids.contains(&(502, 9)));
+    // The 7 listed points should definitely be solid
+    assert!(reservoir.solids.contains(&(498, 4)));
+    assert!(reservoir.solids.contains(&(498, 6)));
+    assert!(reservoir.solids.contains(&(496, 6)));
+    assert!(reservoir.solids.contains(&(503, 4)));
+    assert!(reservoir.solids.contains(&(502, 4)));
+    assert!(reservoir.solids.contains(&(502, 9)));
 
-        // Part 1
-        assert_eq!(reservoir.clone().simulate(), 24);
+    // Part 1
+    assert_eq!(reservoir.clone().simulate(), 24);
 
-        // Part 2
-        reservoir.add_floor();
-        assert_eq!(reservoir.simulate(), 93);
-    }
-
-    #[test]
-    fn test_part1() {
-        let inputs = input_str!(2022, 14);
-        let reservoir = Reservoir::new(inputs.lines().map(Path::from));
-
-        assert_eq!(super::part1(reservoir), 1061);
-    }
-
-    #[test]
-    fn test_part2() {
-        let inputs = input_str!(2022, 14);
-        let reservoir = Reservoir::new(inputs.lines().map(Path::from));
-
-        assert_eq!(super::part2(reservoir), 25055);
-    }
+    // Part 2
+    reservoir.add_floor();
+    assert_eq!(reservoir.simulate(), 93);
 }

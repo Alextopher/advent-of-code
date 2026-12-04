@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use aoc::{input_str, time};
+use aoc::{bench, input_str};
 
 type Antennas = HashMap<u8, Vec<(isize, isize)>>;
 
@@ -88,27 +88,21 @@ fn part2(map: &HashMap<u8, Vec<(isize, isize)>>, bounds: (usize, usize)) -> usiz
 fn main() {
     let input = input_str!(2024, 8);
 
-    let (map, bounds) = time("Parsed", || parse(input));
-    let part1 = time("Part 1", || part1(&map, bounds));
-    println!("Part 1: {}", part1);
-
-    let part2 = time("Part 2", || part2(&map, bounds));
-    println!("Part 2: {}", part2);
+    let (map, bounds) = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&map, bounds));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&map, bounds));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::*;
+#[test]
+fn example() {
+    let input = "............\n........0...\n.....0......\n.......0....\n....0.......\n......A.....\n............\n............\n........A...\n.........A..\n............\n............";
+    let (map, bounds) = parse(input);
+    assert_eq!(part1(&map, bounds), 14);
+    assert_eq!(part2(&map, bounds), 34);
 
-    #[test]
-    fn test_example() {
-        let input = "............\n........0...\n.....0......\n.......0....\n....0.......\n......A.....\n............\n............\n........A...\n.........A..\n............\n............";
-        let (map, bounds) = parse(input);
-        assert_eq!(part1(&map, bounds), 14);
-        assert_eq!(part2(&map, bounds), 34);
-
-        let three_a = "..........\n..........\n..........\n....a.....\n........a.\n.....a....\n..........\n..........\n..........\n..........";
-        let (map, bounds) = parse(three_a);
-        assert_eq!(part1(&map, bounds), 4);
-    }
+    let three_a = "..........\n..........\n..........\n....a.....\n........a.\n.....a....\n..........\n..........\n..........\n..........";
+    let (map, bounds) = parse(three_a);
+    assert_eq!(part1(&map, bounds), 4);
 }

@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn check_part1(line: &str) -> bool {
     let items = line.split_whitespace().collect::<Vec<&str>>();
@@ -26,7 +26,6 @@ fn part1(input: &str) -> usize {
 fn main() {
     let input = input_str!(2025, 12);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 }

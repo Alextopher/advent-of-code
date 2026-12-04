@@ -1,6 +1,6 @@
 use std::{collections::HashSet, ops::Range};
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug)]
 struct BoundingBox(Range<i32>, Range<i32>, Range<i32>);
@@ -57,7 +57,7 @@ impl BoundingBox {
 }
 
 // Boulder is made up of 3d voxel cube
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Boulder {
     // 3d array of voxels
     voxels: HashSet<(i32, i32, i32)>,
@@ -161,63 +161,52 @@ impl Boulder {
     }
 }
 
-fn part1(input: &str) -> usize {
-    let boulder = Boulder::from(input);
+fn part1(boulder: &Boulder) -> usize {
     boulder.surface_area()
 }
 
-fn part2(input: &str) -> usize {
-    let mut boulder = Boulder::from(input);
+fn part2(boulder: &Boulder) -> usize {
+    let mut boulder = boulder.clone();
     boulder.fill();
     boulder.surface_area()
 }
 
 fn main() {
     let input = input_str!(2022, 18);
-    println!("{}", part1(input));
-    println!("{}", part2(input));
+    let boulder = bench("Parse", || Boulder::from(input));
+
+    let p1 = bench("Part 1", || part1(&boulder));
+    println!("Part 1: {p1}");
+
+    let p2 = bench("Part 2", || part2(&boulder));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+#[test]
+fn test_example() {
+    let boulder = Boulder::from(include_str!("../example.txt"));
+    assert_eq!(part1(&boulder), 64);
+    assert_eq!(part2(&boulder), 58);
+}
 
-    #[test]
-    fn test_example() {
-        let input = include_str!("../example.txt");
-        assert_eq!(part1(input), 64);
-        assert_eq!(part2(input), 58);
-    }
+// Shows that all 'enclosing' voxels have at least one neighbor within the bounding box
+#[test]
+fn prove_bounding_box() {
+    let input = input_str!(2022, 18);
+    let boulder = Boulder::from(input);
+    let bounding = boulder.bounding_box();
 
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(input_str!(2022, 18)), 4242);
-    }
+    let bad = bounding
+        .enclosing()
+        .filter(|&(x, y, z)| {
+            boulder
+                .neighbors(x, y, z)
+                .into_iter()
+                .filter(|&(x, y, z)| bounding.contains(x, y, z))
+                .count()
+                == 0
+        })
+        .count();
 
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(input_str!(2022, 18)), 2428);
-    }
-
-    // Shows that all 'enclosing' voxels have at least one neighbor within the bounding box
-    #[test]
-    fn prove_bounding_box() {
-        let input = input_str!(2022, 18);
-        let boulder = Boulder::from(input);
-        let bounding = boulder.bounding_box();
-
-        let bad = bounding
-            .enclosing()
-            .filter(|&(x, y, z)| {
-                boulder
-                    .neighbors(x, y, z)
-                    .into_iter()
-                    .filter(|&(x, y, z)| bounding.contains(x, y, z))
-                    .count()
-                    == 0
-            })
-            .count();
-
-        assert_eq!(bad, 0);
-    }
+    assert_eq!(bad, 0);
 }

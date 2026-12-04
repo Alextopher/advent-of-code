@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone, Copy)]
 struct Range(u64, u64);
@@ -103,11 +103,9 @@ fn part2(input: &str) -> u64 {
 fn main() {
     let input = input_str!(2025, 5);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", start.elapsed());
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }

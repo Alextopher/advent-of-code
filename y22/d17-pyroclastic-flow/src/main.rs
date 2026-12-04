@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 // >>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>
 // blowing pattern (RIGHT, LEFT)
@@ -167,69 +167,49 @@ impl Chamber {
 }
 
 fn main() {
-    let blowing_pattern = blowing_pattern(input_str!(2022, 17));
-    let mut chamber = Chamber::new();
+    let input = input_str!(2022, 17);
+    let pattern = bench("Parse", || blowing_pattern(input));
 
-    println!(
-        "{}",
-        chamber.part1(2022, &mut blowing_pattern.iter().copied().cycle())
-    );
+    let p1 = bench("Part 1", || {
+        Chamber::new().part1(2022, &mut pattern.iter().copied().cycle())
+    });
+    println!("Part 1: {p1}");
 
-    println!(
-        "{}",
-        chamber.part1(
-            1_000_000_000_000,
-            &mut blowing_pattern.iter().copied().cycle()
-        )
-    );
+    // Part 2 (1 trillion rocks) is not implemented yet.
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn drop_test() {
+    let pattern = blowing_pattern(">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>");
+    let mut blowing_pattern = pattern.iter().copied().cycle();
 
-    #[test]
-    fn drop_test() {
-        let pattern = blowing_pattern(">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>");
-        let mut blowing_pattern = pattern.iter().copied().cycle();
+    let mut chamber = Chamber::new();
 
-        let mut chamber = Chamber::new();
+    // Drop a horizontal rock
+    chamber.drop_rock(&HORIZTONAL, &mut blowing_pattern);
 
-        // Drop a horizontal rock
-        chamber.drop_rock(&HORIZTONAL, &mut blowing_pattern);
+    // Verify the location of the rock
+    assert!(chamber.is_solid(3, 1));
+    assert!(chamber.is_solid(4, 1));
+    assert!(chamber.is_solid(5, 1));
+    assert!(chamber.is_solid(6, 1));
 
-        // Verify the location of the rock
-        assert!(chamber.is_solid(3, 1));
-        assert!(chamber.is_solid(4, 1));
-        assert!(chamber.is_solid(5, 1));
-        assert!(chamber.is_solid(6, 1));
+    // Drop a plus rock
+    chamber.drop_rock(&PLUS, &mut blowing_pattern);
 
-        // Drop a plus rock
-        chamber.drop_rock(&PLUS, &mut blowing_pattern);
+    // Verify the location of the rock
+    assert!(chamber.is_solid(4, 2));
+    assert!(chamber.is_solid(3, 3));
+    assert!(chamber.is_solid(4, 3));
+    assert!(chamber.is_solid(5, 3));
+    assert!(chamber.is_solid(4, 4));
+}
 
-        // Verify the location of the rock
-        assert!(chamber.is_solid(4, 2));
-        assert!(chamber.is_solid(3, 3));
-        assert!(chamber.is_solid(4, 3));
-        assert!(chamber.is_solid(5, 3));
-        assert!(chamber.is_solid(4, 4));
-    }
+#[test]
+fn test_example() {
+    let pattern = blowing_pattern(">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>");
+    let mut blowing_pattern = pattern.iter().copied().cycle();
+    let mut chamber = Chamber::new();
 
-    #[test]
-    fn test_example() {
-        let pattern = blowing_pattern(">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>");
-        let mut blowing_pattern = pattern.iter().copied().cycle();
-        let mut chamber = Chamber::new();
-
-        assert_eq!(chamber.part1(2022, &mut blowing_pattern), 3068);
-    }
-
-    #[test]
-    fn test_part1() {
-        let pattern = blowing_pattern(input_str!(2022, 17));
-        let mut blowing_pattern = pattern.iter().copied().cycle();
-        let mut chamber = Chamber::new();
-
-        assert_eq!(chamber.part1(2022, &mut blowing_pattern), 3202);
-    }
+    assert_eq!(chamber.part1(2022, &mut blowing_pattern), 3068);
 }

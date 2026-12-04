@@ -1,3 +1,4 @@
+use aoc::bench;
 use inpt::Inpt;
 
 #[derive(Debug, Inpt, Clone, Copy)]
@@ -29,12 +30,23 @@ impl Ranges {
     }
 }
 
+fn parse(input: &str) -> Vec<Ranges> {
+    inpt::inpt::<Vec<Ranges>>(input).unwrap()
+}
+
+fn part1(ranges: &[Ranges]) -> usize {
+    ranges.iter().filter(|r| r.part1()).count()
+}
+
+fn part2(ranges: &[Ranges]) -> usize {
+    ranges.iter().filter(|r| r.part2()).count()
+}
+
 fn main() {
-    let input = inpt::inpt::<Vec<Ranges>>(aoc::input_str!(2022, 4)).unwrap();
-
-    let part1 = input.iter().filter(|r| r.part1()).count();
-    println!("{}", part1);
-
-    let part2 = input.iter().filter(|r| r.part2()).count();
-    println!("{}", part2);
+    let input = aoc::input_str!(2022, 4);
+    let ranges = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&ranges));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&ranges));
+    println!("Part 2: {p2}");
 }

@@ -1,4 +1,4 @@
-use aoc::{input_str, time};
+use aoc::{bench, input_str};
 
 const WIDTH: u32 = 101;
 const HEIGHT: u32 = 103;
@@ -115,11 +115,10 @@ fn part2(input: &str) -> (usize, Vec<Robot>) {
 fn main() {
     let input = input_str!(2024, 14);
 
-    let part1 = time("Part 1", || part1(input));
-    println!("Part 1: {}", part1);
-
-    let (seconds, robots) = time("Part 2", || part2(input));
-    println!("Part 2: {}", seconds);
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let (p2, robots) = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
     for y in 0..HEIGHT {
         for x in 0..WIDTH {
             if robots.iter().any(|(p, _)| *p == (x, y)) {

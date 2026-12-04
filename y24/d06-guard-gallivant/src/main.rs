@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use aoc::{input_str, time};
+use aoc::{bench, input_str};
 
 fn parse(input: &str) -> (HashSet<(usize, usize)>, (usize, usize)) {
     let map = input
@@ -111,29 +111,23 @@ fn part2(map: &HashSet<(usize, usize)>, start: (usize, usize)) -> usize {
 fn main() {
     let input = input_str!(2024, 6);
 
-    let (map, start) = time("Parsed", || parse(input));
-    let part1 = time("Part 1", || part1(&map, start));
-    println!("Part 1: {}", part1);
-
-    let part2 = time("Part 2", || part2(&map, start));
-    println!("Part 2: {}", part2);
+    let (map, start) = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&map, start));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&map, start));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::*;
+#[test]
+fn part1_example() {
+    let input = "....#.....\n.........#\n..........\n..#.......\n.......#..\n..........\n.#..^.....\n........#.\n#.........\n......#...";
+    let (map, start) = parse(input);
+    assert_eq!(part1(&map, start), 41)
+}
 
-    #[test]
-    fn part1_example() {
-        let input = "....#.....\n.........#\n..........\n..#.......\n.......#..\n..........\n.#..^.....\n........#.\n#.........\n......#...";
-        let (map, start) = parse(input);
-        assert_eq!(part1(&map, start), 41)
-    }
-
-    #[test]
-    fn part2_example() {
-        let input = "....#.....\n.........#\n..........\n..#.......\n.......#..\n..........\n.#..^.....\n........#.\n#.........\n......#...";
-        let (map, start) = parse(input);
-        assert_eq!(part2(&map, start), 6)
-    }
+#[test]
+fn part2_example() {
+    let input = "....#.....\n.........#\n..........\n..#.......\n.......#..\n..........\n.#..^.....\n........#.\n#.........\n......#...";
+    let (map, start) = parse(input);
+    assert_eq!(part2(&map, start), 6)
 }

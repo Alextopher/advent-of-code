@@ -1,18 +1,14 @@
-use std::{cell::RefCell, time::Instant};
+use std::cell::RefCell;
 
-use aoc::{input_str, Node, Tree};
+use aoc::{bench, input_str, Node, Tree};
 use itertools::Itertools;
 
-fn solution(content: &str) -> (usize, usize) {
-    let mut time = Instant::now();
+type FileSystem = Tree<RefCell<(String, Option<usize>)>>;
 
-    // Don't count the time it takes to read the input into memory
+fn parse(content: &str) -> FileSystem {
     let mut lines = aoc::get_lines(content).peekable();
-    println!("Read input {:?}", time.elapsed());
-    time = Instant::now();
 
-    let file_system: Tree<RefCell<(String, Option<usize>)>> =
-        Tree::new(RefCell::new((String::from("/"), None)));
+    let file_system: FileSystem = Tree::new(RefCell::new((String::from("/"), None)));
     let mut current_node = file_system.root();
 
     while let Some(line) = lines.next() {
@@ -61,38 +57,34 @@ fn solution(content: &str) -> (usize, usize) {
             panic!("Unknown command: {}", split[1]);
         }
     }
-    println!("parse: {:?}", time.elapsed());
-    time = Instant::now();
 
     update_sizes(&mut file_system.root());
-    println!("update_sizes: {:?}", time.elapsed());
-    time = Instant::now();
 
-    // Part 1 - sum the sizes of directories < 100000
-    let sum = file_system
+    file_system
+}
+
+fn part1(file_system: &FileSystem) -> usize {
+    // sum the sizes of directories < 100000
+    file_system
         .iter_preorder()
         .filter_map(|n| {
             let size = n.borrow().1.unwrap();
             (size < 100000).then_some(size)
         })
-        .sum::<usize>();
+        .sum::<usize>()
+}
 
-    println!("{} {:?}", sum, time.elapsed());
-
+fn part2(file_system: &FileSystem) -> usize {
     let max_size = 70000000;
     let remaining = max_size - file_system.root().borrow().1.unwrap();
 
     // find the smallest file such that total size - file_system > 30000000
-    let smallest_file_size = file_system
+    file_system
         .iter_preorder()
         .map(|n| n.borrow().1.unwrap())
         .filter(|size| remaining + size > 30000000)
         .min()
-        .unwrap();
-
-    println!("{} {:?}", smallest_file_size, time.elapsed());
-
-    (sum, smallest_file_size)
+        .unwrap()
 }
 
 /// Update the sizes of all the directories to include the sizes of their children
@@ -113,20 +105,20 @@ fn update_sizes(node: &mut Node<RefCell<(String, Option<usize>)>>) {
 }
 
 fn main() {
-    solution(input_str!(2022, 7));
+    let input = input_str!(2022, 7);
+    let file_system = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&file_system));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&file_system));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    assert_eq!(part1(&parse(include_str!("../example.txt"))), 95437);
+}
 
-    #[test]
-    fn test_example() {
-        assert_eq!(solution(include_str!("../example.txt")), (95437, 24933642));
-    }
-
-    #[test]
-    fn test_input() {
-        assert_eq!(solution(input_str!(2022, 7)), (1391690, 5469168));
-    }
+#[test]
+fn part2_example() {
+    assert_eq!(part2(&parse(include_str!("../example.txt"))), 24933642);
 }

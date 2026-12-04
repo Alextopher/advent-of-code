@@ -1,7 +1,7 @@
 #![cfg_attr(test, feature(test))]
 
 use aoc::IterJunk;
-use aoc::input_str;
+use aoc::{bench, input_str};
 use rustc_hash::FxHashMap;
 
 fn hashmap(input: &str) -> (u64, u64) {
@@ -66,35 +66,28 @@ fn sort_only(input: &str) -> (u64, u64) {
 pub fn main() {
     let input = input_str!(2026, 1);
 
-    let start = std::time::Instant::now();
-    let (part1, part2) = hashmap(&input);
-    println!("Part 1: {}", part1);
-    println!("Part 2: {}", part2);
-    println!("Time: {:?}", start.elapsed());
+    let (p1, p2) = bench("Solve (hashmap)", || hashmap(input));
+    println!("Part 1: {p1}");
+    println!("Part 2: {p2}");
 
-    let start = std::time::Instant::now();
-    let (part1, part2) = sort_only(&input);
-    println!("Part 1: {}", part1);
-    println!("Part 2: {}", part2);
-    println!("Time: {:?}", start.elapsed());
+    // alternative implementation, which must agree with the above
+    let sorted = bench("Solve (sort only)", || sort_only(input));
+    assert_eq!((p1, p2), sorted);
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+extern crate test;
 
-    extern crate test;
-    use test::{Bencher, black_box};
+#[cfg(test)]
+#[bench]
+fn bench_count(b: &mut test::Bencher) {
+    let input = input_str!(2026, 1);
+    b.iter(|| hashmap(input));
+}
 
-    #[bench]
-    fn bench_count(b: &mut Bencher) {
-        let input = input_str!(2026, 1);
-        b.iter(|| hashmap(black_box(&input)));
-    }
-
-    #[bench]
-    fn bench_sort_only(b: &mut Bencher) {
-        let input = input_str!(2026, 1);
-        b.iter(|| sort_only(black_box(&input)));
-    }
+#[cfg(test)]
+#[bench]
+fn bench_sort_only(b: &mut test::Bencher) {
+    let input = input_str!(2026, 1);
+    b.iter(|| sort_only(input));
 }

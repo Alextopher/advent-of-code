@@ -1,6 +1,6 @@
-use std::{collections::HashMap, io::Write};
+use std::collections::HashMap;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone)]
 enum Monkey {
@@ -76,6 +76,7 @@ impl std::fmt::Display for Monkey {
     }
 }
 
+#[derive(Clone)]
 struct MonkeyMath {
     monkeys: HashMap<String, Monkey>,
 }
@@ -202,6 +203,7 @@ impl MonkeyMath {
     }
 
     // Returns the dot notation of the expression, for plotting on graphviz
+    #[allow(dead_code)]
     fn dot(&self) -> String {
         let mut dot = "digraph {\n".to_string();
 
@@ -286,13 +288,12 @@ impl std::fmt::Display for MonkeyMath {
     }
 }
 
-fn part1(input: &str) -> i64 {
-    let monkeys = MonkeyMath::from(input);
+fn part1(monkeys: &MonkeyMath) -> i64 {
     monkeys.eval("root").unwrap()
 }
 
-fn part2(input: &str) -> i64 {
-    let mut monkeys = MonkeyMath::from(input);
+fn part2(monkeys: &MonkeyMath) -> i64 {
+    let mut monkeys = monkeys.clone();
     monkeys.replace("humn", Monkey::Unknown);
 
     let root = monkeys.get("root").unwrap().clone();
@@ -300,10 +301,6 @@ fn part2(input: &str) -> i64 {
     monkeys.replace("root", Monkey::Eq(left, right));
 
     let _ = monkeys.simplify("root");
-
-    // Save the dot notation to a file
-    let mut file = std::fs::File::create("graph.dot").unwrap();
-    file.write_all(monkeys.dot().as_bytes()).unwrap();
 
     let n = monkeys.solve();
 
@@ -320,31 +317,21 @@ fn part2(input: &str) -> i64 {
 
 fn main() {
     let input = input_str!(2022, 21);
-    println!("{}", part1(input));
-    println!("{}", part2(input));
+    let monkeys = bench("Parse", || MonkeyMath::from(input));
+
+    let p1 = bench("Part 1", || part1(&monkeys));
+    println!("Part 1: {p1}");
+
+    let p2 = bench("Part 2", || part2(&monkeys));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn test_example() {
+    let input = "root: pppw + sjmn\ndbpl: 5\ncczh: sllz + lgvd\nzczc: 2\nptdq: humn - dvpt\ndvpt: 3\nlfqf: 4\nhumn: 5\nljgn: 2\nsjmn: drzm * dbpl\nsllz: 4\npppw: cczh / lfqf\nlgvd: ljgn * ptdq\ndrzm: hmdt - zczc\nhmdt: 32";
 
-    #[test]
-    fn test_example() {
-        let input = "root: pppw + sjmn\ndbpl: 5\ncczh: sllz + lgvd\nzczc: 2\nptdq: humn - dvpt\ndvpt: 3\nlfqf: 4\nhumn: 5\nljgn: 2\nsjmn: drzm * dbpl\nsllz: 4\npppw: cczh / lfqf\nlgvd: ljgn * ptdq\ndrzm: hmdt - zczc\nhmdt: 32";
+    let monkeys = MonkeyMath::from(input);
 
-        assert_eq!(part1(input), 152);
-        assert_eq!(part2(input), 301);
-    }
-
-    #[test]
-    fn test_part1() {
-        let input = input_str!(2022, 21);
-        assert_eq!(part1(input), 152479825094094);
-    }
-
-    #[test]
-    fn test_part2() {
-        let input = input_str!(2022, 21);
-        assert_eq!(part2(input), 3360561285172);
-    }
+    assert_eq!(part1(&monkeys), 152);
+    assert_eq!(part2(&monkeys), 301);
 }

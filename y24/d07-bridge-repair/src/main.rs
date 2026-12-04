@@ -1,4 +1,4 @@
-use aoc::{input_str, time};
+use aoc::{bench, input_str};
 
 fn concat(a: u64, b: u64) -> u64 {
     a * 10u64.pow(b.ilog10() + 1) + b
@@ -72,28 +72,22 @@ fn part2(input: &str) -> u64 {
 fn main() {
     let input = input_str!(2024, 7);
 
-    let part1 = time("Part 1: ", || part1(input));
-    println!("Part 1: {}", part1);
-
-    let part2 = time("Part 2: ", || part2(input));
-    println!("Part 2: {}", part2);
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use crate::*;
+#[test]
+fn example() {
+    let example = "190: 10 19\n3267: 81 40 27\n83: 17 5\n156: 15 6\n7290: 6 8 6 15\n161011: 16 10 13\n192: 17 8 14\n21037: 9 7 18 13\n292: 11 6 16 20";
+    assert_eq!(part1(example), 3749);
+    assert_eq!(part2(example), 11387);
+}
 
-    #[test]
-    fn example() {
-        let example = "190: 10 19\n3267: 81 40 27\n83: 17 5\n156: 15 6\n7290: 6 8 6 15\n161011: 16 10 13\n192: 17 8 14\n21037: 9 7 18 13\n292: 11 6 16 20";
-        assert_eq!(part1(example), 3749);
-        assert_eq!(part2(example), 11387);
-    }
-
-    #[test]
-    fn test_concat() {
-        assert_eq!(concat(123, 45), 12345);
-        assert_eq!(concat(100, 2), 1002);
-        assert_eq!(concat(999, 9), 9999);
-    }
+#[test]
+fn concat_works() {
+    assert_eq!(concat(123, 45), 12345);
+    assert_eq!(concat(100, 2), 1002);
+    assert_eq!(concat(999, 9), 9999);
 }

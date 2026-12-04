@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 // uses the shoelace theorem to calculate the area of a polygon
 // including the perimeter points
@@ -72,10 +72,10 @@ fn part2(input: &[u8]) -> i64 {
 fn main() {
     let input = input_str!(2023, 18);
 
-    let result = part1(input);
-    println!("{}", result);
-    let result = part2(input.as_bytes());
-    println!("{}", result);
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input.as_bytes()));
+    println!("Part 2: {p2}");
 }
 
 #[test]

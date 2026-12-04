@@ -1,6 +1,6 @@
 use std::collections::{HashSet, VecDeque};
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 use rayon::prelude::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -271,29 +271,16 @@ fn part2(grid: &Grid) -> usize {
 
 fn main() {
     let input = input_str!(2023, 16);
-
-    let time = std::time::Instant::now();
-    let grid = Grid::new(input);
-    println!("Time to parse: {:?}", time.elapsed());
-
-    // Part 1: Check starting at (0, 0)
-    let time = std::time::Instant::now();
-    println!("Part 1: {}", part1(&grid));
-    println!("Time to simulate: {:?}", time.elapsed());
-
-    // Part 2: Check starting at all edges
-    let time = std::time::Instant::now();
-    println!("Part 2: {}", part2(&grid));
-    println!("Time to simulate: {:?}", time.elapsed());
+    let grid = bench("Parse", || Grid::new(input));
+    let p1 = bench("Part 1", || part1(&grid));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&grid));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part1() {
-        let input = r#".|...\....
+#[test]
+fn part1_example() {
+    let input = r#".|...\....
 |.-.\.....
 .....|-...
 ........|.
@@ -304,7 +291,6 @@ mod tests {
 .|....-|.\
 ..//.|...."#;
 
-        let grid = Grid::new(input);
-        assert_eq!(grid.simulate(0, 0, Direction::Right), 46);
-    }
+    let grid = Grid::new(input);
+    assert_eq!(part1(&grid), 46);
 }

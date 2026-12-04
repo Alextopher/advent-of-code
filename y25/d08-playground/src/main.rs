@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use aoc::{IterJunk, UnionFind, input_str};
+use aoc::{IterJunk, UnionFind, bench, input_str};
 
 fn dist(a: &(i64, i64, i64), b: &(i64, i64, i64)) -> i64 {
     (a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1) + (a.2 - b.2) * (a.2 - b.2)
@@ -96,22 +96,15 @@ fn part2(input: &str) -> Option<i64> {
 fn main() {
     let input = input_str!(2025, 8);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input, 1000));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input, 1000));
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input).unwrap());
-    println!("Time: {:?}", start.elapsed());
+    let p2 = bench("Part 2", || part2(input)).unwrap();
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part1() {
-        let example = "162,817,812\n57,618,57\n906,360,560\n592,479,940\n352,342,300\n466,668,158\n542,29,236\n431,825,988\n739,650,466\n52,470,668\n216,146,977\n819,987,18\n117,168,530\n805,96,715\n346,949,466\n970,615,88\n941,993,340\n862,61,35\n984,92,344\n425,690,689";
-        assert_eq!(part1(example, 10), 40);
-    }
+#[test]
+fn part1_example() {
+    let example = "162,817,812\n57,618,57\n906,360,560\n592,479,940\n352,342,300\n466,668,158\n542,29,236\n431,825,988\n739,650,466\n52,470,668\n216,146,977\n819,987,18\n117,168,530\n805,96,715\n346,949,466\n970,615,88\n941,993,340\n862,61,35\n984,92,344\n425,690,689";
+    assert_eq!(part1(example, 10), 40);
 }

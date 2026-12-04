@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::Mutex;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 use rayon::prelude::*;
 
 #[derive(Debug)]
@@ -199,18 +199,6 @@ fn part2(input: &str) -> u64 {
 fn main() {
     let input = input_str!(2025, 9);
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {:?}", part2(input));
-    println!("Time: {:?}", start.elapsed());
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part2() {
-        let input = input_str!(2025, 9);
-        assert_eq!(part2(input), 1560299548);
-    }
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }

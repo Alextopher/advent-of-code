@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use aoc::{input_str, stringstuff::CharExt, time};
+use aoc::{bench, input_str, stringstuff::CharExt};
 
 struct Map {
     data: HashMap<(usize, usize), u8>,
@@ -119,25 +119,18 @@ fn parse(input: &str) -> Map {
 fn main() {
     let input = input_str!(2024, 10);
 
-    let map = time("Parsed", || parse(input));
-    let part1 = time("Part 1", || part1(&map));
-    println!("Part 1: {}", part1);
-
-    let part2 = time("Part 2", || part2(&map));
-    println!("Part 2: {}", part2);
+    let map = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&map));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&map));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use crate::*;
+#[test]
+fn example() {
+    let input = "89010123\n78121874\n87430965\n96549874\n45678903\n32019012\n01329801\n10456732";
 
-    #[test]
-    fn example() {
-        let input =
-            "89010123\n78121874\n87430965\n96549874\n45678903\n32019012\n01329801\n10456732";
-
-        let map = parse(input);
-        assert_eq!(part1(&map), 36);
-        assert_eq!(part2(&map), 81);
-    }
+    let map = parse(input);
+    assert_eq!(part1(&map), 36);
+    assert_eq!(part2(&map), 81);
 }

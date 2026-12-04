@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 pub fn part1(xs: &[usize], ys: &[usize]) -> usize {
     solve(xs, 1) + solve(ys, 1)
@@ -48,14 +48,15 @@ fn parse(input: &str) -> (Vec<usize>, Vec<usize>) {
 fn main() {
     let input = input_str!(2023, 11);
 
-    let time = std::time::Instant::now();
-    let (mut xs, mut ys) = parse(input);
+    let (xs, ys) = bench("Parse", || {
+        let (mut xs, mut ys) = parse(input);
+        xs.sort_unstable();
+        ys.sort_unstable();
+        (xs, ys)
+    });
 
-    // sort xs and ys
-    xs.sort_unstable();
-    ys.sort_unstable();
-
-    println!("Part 1: {}", part1(&xs, &ys));
-    println!("Part 2: {}", part2(&xs, &ys));
-    println!("Time: {:?}", time.elapsed());
+    let p1 = bench("Part 1", || part1(&xs, &ys));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&xs, &ys));
+    println!("Part 2: {p2}");
 }

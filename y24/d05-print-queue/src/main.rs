@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 /// Eh, every problem is a graph problem.
 ///
@@ -34,11 +34,14 @@ impl Graph {
     }
 }
 
-fn main() {
-    let input = input_str!(2024, 5);
+struct Parsed {
+    reverse: Vec<usize>,
+    graph: Graph,
+    good: Vec<Vec<usize>>,
+    bad: Vec<Vec<usize>>,
+}
 
-    let start = std::time::Instant::now();
-
+fn parse(input: &str) -> Parsed {
     let mut lines = input.lines();
 
     let mut counter = 0;
@@ -76,9 +79,6 @@ fn main() {
         graph.insert(x, y);
     }
 
-    println!("Created graph: {:?}", start.elapsed());
-    let start = std::time::Instant::now();
-
     let (good, bad): (Vec<_>, Vec<_>) = lines
         .map(|line| {
             line.split(',')
@@ -88,30 +88,44 @@ fn main() {
         })
         .partition(|pages| pages.windows(2).all(|v| graph.contains(v[0], v[1])));
 
-    println!("Partitioned: {:?}", start.elapsed());
-    let start = std::time::Instant::now();
+    Parsed {
+        reverse,
+        graph,
+        good,
+        bad,
+    }
+}
 
-    let part1: usize = good
-        .into_iter()
-        .map(|pages| reverse[pages[pages.len() / 2] - 1])
-        .sum();
+fn part1(parsed: &Parsed) -> usize {
+    parsed
+        .good
+        .iter()
+        .map(|pages| parsed.reverse[pages[pages.len() / 2] - 1])
+        .sum()
+}
 
-    println!("Part 1: {:?}", start.elapsed());
-    println!("Part 1: {}", part1);
-    let start = std::time::Instant::now();
-
-    let part2: usize = bad
-        .into_iter()
-        .map(|mut page| {
-            page.sort_unstable_by(|x, y| match graph.contains(*x, *y) {
+fn part2(parsed: &Parsed) -> usize {
+    parsed
+        .bad
+        .iter()
+        .map(|pages| {
+            let mut page = pages.clone();
+            page.sort_unstable_by(|x, y| match parsed.graph.contains(*x, *y) {
                 true => Ordering::Greater,
                 false => Ordering::Less,
             });
             page
         })
-        .map(|pages| reverse[pages[pages.len() / 2] - 1])
-        .sum();
+        .map(|pages| parsed.reverse[pages[pages.len() / 2] - 1])
+        .sum()
+}
 
-    println!("Part 2: {:?}", start.elapsed());
-    println!("Part 2: {}", part2);
+fn main() {
+    let input = input_str!(2024, 5);
+
+    let parsed = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&parsed));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&parsed));
+    println!("Part 2: {p2}");
 }

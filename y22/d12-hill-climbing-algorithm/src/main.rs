@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug)]
 struct Map {
@@ -202,36 +202,25 @@ fn part2(map: &Map, end: (usize, usize)) -> usize {
 }
 
 fn main() {
-    // Read the input file
     let input = input_str!(2022, 12);
 
-    // Parse the map
-    let (map, start, end) = Map::from(input);
+    let (map, start, end) = bench("Parse", || Map::from(input));
 
-    // Part 1
-    println!("Part 1: {}", part1(&map, start, end));
-
-    // Part 2
-    println!("Part 2: {}", part2(&map, end));
+    let p1 = bench("Part 1", || part1(&map, start, end));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&map, end));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+#[test]
+fn example() {
+    let input = "Sabqponm\nabcryxxl\naccszExk\nacctuvwj\nabdefghi";
 
-    #[test]
-    fn test_example() {
-        let input = "Sabqponm\nabcryxxl\naccszExk\nacctuvwj\nabdefghi";
+    let (map, start, end) = Map::from(input);
 
-        let (map, start, end) = Map::from(input);
+    assert_eq!(map.get(start.0, start.1), 0);
+    assert_eq!(map.get(end.0, end.1), 25);
 
-        assert_eq!(map.get(start.0, start.1), 0);
-        assert_eq!(map.get(end.0, end.1), 25);
-
-        // Part 1
-        assert_eq!(map.length_between(start, end), Some(31));
-
-        // Part 2
-        assert_eq!(map.length_to_any(end, |x, y| map.get(x, y) == 1), Some(29));
-    }
+    assert_eq!(part1(&map, start, end), 31);
+    assert_eq!(part2(&map, end), 29);
 }

@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone)]
 struct Computer {
@@ -82,11 +82,8 @@ impl Computer {
     }
 }
 
-fn main() {
-    let input_str = input_str!(2024, 17);
-
-    // Parse the input
-    let lines: Vec<&str> = input_str.trim().lines().collect();
+fn parse(input: &str) -> Computer {
+    let lines: Vec<&str> = input.trim().lines().collect();
 
     // Parse register A
     let reg_a = lines[0]
@@ -117,22 +114,23 @@ fn main() {
         .map(|s| s.parse().unwrap())
         .collect();
 
-    let time = std::time::Instant::now();
-    let mut computer = Computer::new(reg_a, reg_b, reg_c, program.clone());
+    Computer::new(reg_a, reg_b, reg_c, program)
+}
+
+fn part1(computer: &Computer) -> String {
+    let mut computer = computer.clone();
     computer.run();
 
-    println!(
-        "Part 1: {}",
-        computer
-            .output
-            .iter()
-            .map(|x| x.to_string())
-            .collect::<Vec<_>>()
-            .join(",")
-    );
-    println!("Time: {:?}", time.elapsed());
+    computer
+        .output
+        .iter()
+        .map(|x| x.to_string())
+        .collect::<Vec<_>>()
+        .join(",")
+}
 
-    let time = std::time::Instant::now();
+fn part2(computer: &Computer) -> u64 {
+    let program = &computer.program;
     let mut a = 0;
     for i in (0..program.len()).rev() {
         a <<= 3;
@@ -149,59 +147,62 @@ fn main() {
             a += 1;
         }
     }
-    println!("Part 2: {}", a);
-    println!("Time: {:?}", time.elapsed());
+    a
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+fn main() {
+    let input = input_str!(2024, 17);
 
-    // If register C contains 9, the program 2,6 would set register B to 1.
-    #[test]
-    fn test_1() {
-        let mut computer = Computer::new(0, 0, 9, vec![2, 6]);
-        while computer.step() {}
-        assert_eq!(computer.regs[1], 1);
-    }
+    let computer = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&computer));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&computer));
+    println!("Part 2: {p2}");
+}
 
-    // If register A contains 10, the program 5,0,5,1,5,4 would output 0,1,2.
-    #[test]
-    fn test_2() {
-        let mut computer = Computer::new(10, 0, 0, vec![5, 0, 5, 1, 5, 4]);
-        while computer.step() {}
-        assert_eq!(computer.output, vec![0, 1, 2]);
-    }
+// If register C contains 9, the program 2,6 would set register B to 1.
+#[test]
+fn set_b_from_c() {
+    let mut computer = Computer::new(0, 0, 9, vec![2, 6]);
+    while computer.step() {}
+    assert_eq!(computer.regs[1], 1);
+}
 
-    // If register A contains 2024, the program 0,1,5,4,3,0 would output 4,2,5,6,7,7,7,7,3,1,0 and leave 0 in register A.
-    #[test]
-    fn test_3() {
-        let mut computer = Computer::new(2024, 0, 0, vec![0, 1, 5, 4, 3, 0]);
-        while computer.step() {}
-        assert_eq!(computer.output, vec![4, 2, 5, 6, 7, 7, 7, 7, 3, 1, 0]);
-        assert_eq!(computer.regs[0], 0);
-    }
+// If register A contains 10, the program 5,0,5,1,5,4 would output 0,1,2.
+#[test]
+fn output_mod_8() {
+    let mut computer = Computer::new(10, 0, 0, vec![5, 0, 5, 1, 5, 4]);
+    while computer.step() {}
+    assert_eq!(computer.output, vec![0, 1, 2]);
+}
 
-    // If register B contains 29, the program 1,7 would set register B to 26.
-    #[test]
-    fn test_4() {
-        let mut computer = Computer::new(0, 29, 0, vec![1, 7]);
-        while computer.step() {}
-        assert_eq!(computer.regs[1], 26);
-    }
+// If register A contains 2024, the program 0,1,5,4,3,0 would output 4,2,5,6,7,7,7,7,3,1,0 and leave 0 in register A.
+#[test]
+fn loop_until_a_is_zero() {
+    let mut computer = Computer::new(2024, 0, 0, vec![0, 1, 5, 4, 3, 0]);
+    while computer.step() {}
+    assert_eq!(computer.output, vec![4, 2, 5, 6, 7, 7, 7, 7, 3, 1, 0]);
+    assert_eq!(computer.regs[0], 0);
+}
 
-    // If register B contains 2024 and register C contains 43690, the program 4,0 would set register B to 44354.
-    #[test]
-    fn test_5() {
-        let mut computer = Computer::new(0, 2024, 43690, vec![4, 0]);
-        while computer.step() {}
-        assert_eq!(computer.regs[1], 44354);
-    }
+// If register B contains 29, the program 1,7 would set register B to 26.
+#[test]
+fn bxl() {
+    let mut computer = Computer::new(0, 29, 0, vec![1, 7]);
+    while computer.step() {}
+    assert_eq!(computer.regs[1], 26);
+}
 
-    #[test]
-    fn test_example() {
-        let mut computer = Computer::new(729, 0, 0, vec![0, 1, 5, 4, 3, 0]);
-        while computer.step() {}
-        assert_eq!(computer.output, vec![4, 6, 3, 5, 6, 3, 5, 2, 1, 0]);
-    }
+// If register B contains 2024 and register C contains 43690, the program 4,0 would set register B to 44354.
+#[test]
+fn bxc() {
+    let mut computer = Computer::new(0, 2024, 43690, vec![4, 0]);
+    while computer.step() {}
+    assert_eq!(computer.regs[1], 44354);
+}
+
+#[test]
+fn part1_example() {
+    let input = "Register A: 729\nRegister B: 0\nRegister C: 0\n\nProgram: 0,1,5,4,3,0\n";
+    assert_eq!(part1(&parse(input)), "4,6,3,5,6,3,5,2,1,0");
 }

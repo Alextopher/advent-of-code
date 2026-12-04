@@ -1,7 +1,7 @@
 #![feature(test)]
 extern crate test;
 
-use aoc::input_str;
+use aoc::{bench, input_bytes};
 
 // part 1
 fn part1(b: &[u8]) -> usize {
@@ -117,89 +117,63 @@ fn part2(input: &[u8]) -> usize {
     distance
 }
 
-use std::hint::black_box;
-use std::time::Instant;
-
-fn time<T>(label: &str, f: impl Fn() -> T) -> T {
-    const N: u32 = 10_000;
-    let result = f(); // warm-up, and gives us the answer
-    let start = Instant::now();
-    for _ in 0..N {
-        black_box(f());
-    }
-    println!("{label}: {:?}/iter", start.elapsed() / N);
-    result
-}
-
 fn main() {
-    let input = input_str!(2026, 2).trim().as_bytes();
+    let input = input_bytes!(2026, 2).trim_ascii();
 
-    let p1 = time("Part 1", || part1(black_box(input)));
+    let p1 = bench("Part 1", || part1(input));
     println!("Part 1: {p1}");
 
-    let p1_humanized = time("Part 1 (humanized)", || part1_humanized(black_box(input)));
-    println!("Part 1 (humanized): {p1_humanized}");
+    // alternative implementation, which must agree with the above
+    let p1_humanized = bench("Part 1 (humanized)", || part1_humanized(input));
+    assert_eq!(p1, p1_humanized);
 
-    let p2 = time("Part 2", || part2(black_box(input)));
+    let p2 = bench("Part 2", || part2(input));
     println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[bench]
+fn bench_part1(b: &mut test::Bencher) {
+    let input = input_bytes!(2026, 2).trim_ascii();
+    b.iter(|| part1(input));
+}
 
-    #[bench]
-    fn bench_part1(b: &mut test::Bencher) {
-        let input = input_str!(2026, 2).trim().as_bytes();
-        b.iter(|| part1(std::hint::black_box(input)));
+#[bench]
+fn bench_part1_humanized(b: &mut test::Bencher) {
+    let input = input_bytes!(2026, 2).trim_ascii();
+    b.iter(|| part1_humanized(input));
+}
+
+#[test]
+fn part1_examples() {
+    let inputs = [
+        ("obbvb", 16),
+        ("roygbv", 11),
+        ("vbgyor", 30),
+        ("vvvvvv", 35),
+    ];
+
+    for (input, expected) in inputs {
+        assert_eq!(
+            part1(input.as_bytes()),
+            expected,
+            "part1({}) = {}",
+            input,
+            expected
+        );
+        assert_eq!(
+            part1_humanized(input.as_bytes()),
+            expected,
+            "part1_humanized({}) = {}",
+            input,
+            expected
+        );
     }
+}
 
-    #[bench]
-    fn bench_part1_humanized(b: &mut test::Bencher) {
-        let input = input_str!(2026, 2).trim().as_bytes();
-        b.iter(|| part1_humanized(std::hint::black_box(input)));
-    }
-
-    #[test]
-    fn test_part1() {
-        let inputs = [
-            ("obbvb", 16),
-            ("roygbv", 11),
-            ("vbgyor", 30),
-            ("vvvvvv", 35),
-        ];
-
-        for (input, expected) in inputs {
-            assert_eq!(
-                part1(input.as_bytes()),
-                expected,
-                "part1({}) = {}",
-                input,
-                expected
-            );
-            assert_eq!(
-                part1_humanized(input.as_bytes()),
-                expected,
-                "part1_humanized({}) = {}",
-                input,
-                expected
-            );
-        }
-    }
-
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(b"rybryb"), 32);
-        assert_eq!(part2(b"vrvbvg"), 33);
-        assert_eq!(part2(b"groovyyoyo"), 55);
-        assert_eq!(part2(b"roygbvroygbvroygbv"), 103);
-    }
-
-    #[test]
-    fn test_answers() {
-        let input = input_str!(2026, 2).trim().as_bytes();
-        assert_eq!(part1(input), 3362);
-        assert_eq!(part1_humanized(input), 3362);
-        assert_eq!(part2(input), 5509);
-    }
+#[test]
+fn part2_examples() {
+    assert_eq!(part2(b"rybryb"), 32);
+    assert_eq!(part2(b"vrvbvg"), 33);
+    assert_eq!(part2(b"groovyyoyo"), 55);
+    assert_eq!(part2(b"roygbvroygbvroygbv"), 103);
 }

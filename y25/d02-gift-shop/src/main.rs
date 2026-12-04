@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 // A number is 'repeating' if it is form like 55, 123123, etc
 fn part1_is_repeating(n: i64) -> bool {
@@ -69,34 +69,27 @@ fn part2(input: &str) -> i64 {
 fn main() {
     let input = input_str!(2025, 2);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", start.elapsed());
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn is_repeating() {
+    assert!(part1_is_repeating(55));
+    assert!(part1_is_repeating(123123));
+    assert!(!part1_is_repeating(123456));
 
-    #[test]
-    fn test_is_repeating() {
-        assert!(part1_is_repeating(55));
-        assert!(part1_is_repeating(123123));
-        assert!(!part1_is_repeating(123456));
+    let mut buffer = Vec::new();
+    assert!(part2_is_repeating(&mut buffer, 12341234));
+    assert!(part2_is_repeating(&mut buffer, 123123123));
+    assert!(part2_is_repeating(&mut buffer, 1212121212));
+}
 
-        let mut buffer = Vec::new();
-        assert!(part2_is_repeating(&mut buffer, 12341234));
-        assert!(part2_is_repeating(&mut buffer, 123123123));
-        assert!(part2_is_repeating(&mut buffer, 1212121212));
-    }
-
-    #[test]
-    fn test_part1() {
-        let input = "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124";
-        assert_eq!(part1(input), 1227775554);
-    }
+#[test]
+fn part1_example() {
+    let input = "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124";
+    assert_eq!(part1(input), 1227775554);
 }

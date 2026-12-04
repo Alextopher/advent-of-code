@@ -3,7 +3,7 @@ use std::{
     collections::{BinaryHeap, HashMap, HashSet},
 };
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Direction {
@@ -220,30 +220,21 @@ fn part2(input: &str, cost: i32) -> usize {
 fn main() {
     let input = input_str!(2024, 16);
 
-    let start = std::time::Instant::now();
-    let cost = part1(input);
-    println!("Part 1: {}", cost);
-    println!("Time: {:?}", start.elapsed());
-
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input, cost));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input, p1));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    let input = include_str!("../example.txt");
+    assert_eq!(part1(input), 7036);
+}
 
-    #[test]
-    fn test_part1_example() {
-        let input = include_str!("../example.txt");
-        assert_eq!(part1(input), 7036);
-    }
-
-    #[test]
-    fn test_part2_example() {
-        let input = include_str!("../example.txt");
-        let cost = part1(input);
-        assert_eq!(part2(input, cost), 45);
-    }
+#[test]
+fn part2_example() {
+    let input = include_str!("../example.txt");
+    let cost = part1(input);
+    assert_eq!(part2(input, cost), 45);
 }

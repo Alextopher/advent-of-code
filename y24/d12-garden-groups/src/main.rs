@@ -1,4 +1,4 @@
-use aoc::{cartesian_product, input_str, time};
+use aoc::{bench, cartesian_product, input_str};
 
 pub struct Grid<'a> {
     data: &'a [u8],
@@ -141,45 +141,12 @@ fn part2(grid: &Grid) -> usize {
             }
 
             // flip vertices if neigh
-            print!("{} {} | ", x, y);
             for (idx, corner) in grid.vertices_idx(x, y) {
-                print!(
-                    "({} {:?} {:?} {:?}) ",
-                    idx,
-                    corner,
-                    corner.map(|c| char::from_u32(grid.data[c] as u32).unwrap()),
-                    corner.map(|c| visited[c])
-                );
                 if corner.map(|c| grid.data[c]) == Some(crop) {
                     vertices[idx] += 1;
                 }
             }
-            println!();
             visited[idx] = true;
-
-            // debug print vertices
-            for x in 0..grid.width + 1 {
-                for y in 0..grid.height + 1 {
-                    let idx = y * (grid.width + 2) + x;
-                    if vertices[idx] != 0 {
-                        print!("{} ", vertices[idx]);
-                    } else {
-                        print!(". ");
-                    }
-                }
-                println!();
-                print!(" ");
-                for y in 0..grid.height {
-                    let idx = y * (grid.width + 1) + x;
-                    if visited[idx] {
-                        print!("{} ", char::from_u32(grid.data[idx] as u32).unwrap());
-                    } else {
-                        print!("  ");
-                    }
-                }
-                println!();
-            }
-            println!();
             area += 1;
 
             for (nx, ny) in grid.neighbors(x, y).into_iter().flatten() {
@@ -190,7 +157,6 @@ fn part2(grid: &Grid) -> usize {
             }
         }
         let edges = vertices.iter().filter(|&v| v % 2 == 0).count();
-        println!("{} {} {}", area, edges, area * edges);
         total_cost += area * edges;
         vertices.fill(0);
     }
@@ -201,63 +167,57 @@ fn part2(grid: &Grid) -> usize {
 fn main() {
     let input = input_str!(2024, 12);
 
-    let map = time("Parsed", || parse(input));
-    let part1 = time("Part 1", || part1(&map));
-    println!("Part 1: {}", part1);
-
-    let part2 = time("Part 2", || part2(&map));
-    println!("Part 2: {}", part2);
+    let map = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&map));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&map));
+    println!("Part 2: {p2}");
 
     // 898582 - low
 }
 
-#[cfg(test)]
-mod test {
-    use crate::{parse, part1};
+#[test]
+fn part1_example() {
+    let input = include_str!("example_large.txt");
+    let map = parse(input);
+    let part1 = part1(&map);
+    assert_eq!(part1, 1930);
+    // let part2 = part2(&map);
+    // assert_eq!(part2, 1206);
+}
 
-    #[test]
-    fn examples() {
-        let input = include_str!("example_large.txt");
-        let map = parse(input);
-        let part1 = part1(&map);
-        assert_eq!(part1, 1930);
-        // let part2 = part2(&map);
-        // assert_eq!(part2, 1206);
-    }
+// #[test]
+// fn test_part2() {
+//     let examples = [
+//         // ("AAAA\nBBCD\nBBCC\nEEEC\n", 80),
+//         // ("EEEEE\nEXXXX\nEEEEE\nEXXXX\nEEEEE\n", 236),
+//         ("AAAAAA\nAAABBA\nAAABBA\nABBAAA\nABBAAA\nAAAAAA\n", 268),
+//     ];
+//     for (input, expected) in examples {
+//         let map = parse(input);
+//         let part2 = part2(&map);
+//         assert_eq!(part2, expected);
+//         println!()
+//     }
+// }
 
-    // #[test]
-    // fn test_part2() {
-    //     let examples = [
-    //         // ("AAAA\nBBCD\nBBCC\nEEEC\n", 80),
-    //         // ("EEEEE\nEXXXX\nEEEEE\nEXXXX\nEEEEE\n", 236),
-    //         ("AAAAAA\nAAABBA\nAAABBA\nABBAAA\nABBAAA\nAAAAAA\n", 268),
-    //     ];
-    //     for (input, expected) in examples {
-    //         let map = parse(input);
-    //         let part2 = part2(&map);
-    //         assert_eq!(part2, expected);
-    //         println!()
-    //     }
-    // }
+#[test]
+fn four_corners() {
+    let tests = [((0, 0), 10)];
 
-    #[test]
-    fn test_4_corners() {
-        let tests = [((0, 0), 10)];
+    for ((x, y), w) in tests {
+        // original
+        let idx = y * w + x;
 
-        for ((x, y), w) in tests {
-            // original
-            let idx = y * w + x;
+        // let nidx = (x + dx) * (w + 1) + y + dy;
+        let tl = y * (w + 1) + x;
+        let tr = y * (w + 1) + (x + 1);
+        let bl = (y + 1) * (w + 1) + x;
+        let br = (y + 1) * (w + 1) + (x + 1);
 
-            // let nidx = (x + dx) * (w + 1) + y + dy;
-            let tl = y * (w + 1) + x;
-            let tr = y * (w + 1) + (x + 1);
-            let bl = (y + 1) * (w + 1) + x;
-            let br = (y + 1) * (w + 1) + (x + 1);
-
-            assert_eq!(tl, idx + y);
-            assert_eq!(tr, idx + y + 1);
-            assert_eq!(bl, idx + y + w + 1);
-            assert_eq!(br, idx + y + w + 2);
-        }
+        assert_eq!(tl, idx + y);
+        assert_eq!(tr, idx + y + 1);
+        assert_eq!(bl, idx + y + w + 1);
+        assert_eq!(br, idx + y + w + 2);
     }
 }

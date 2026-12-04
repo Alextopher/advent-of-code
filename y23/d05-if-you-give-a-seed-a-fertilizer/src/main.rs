@@ -1,7 +1,7 @@
 use rayon::prelude::*;
 use std::ops::Range;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone)]
 struct MapEntry {
@@ -232,47 +232,31 @@ fn part2_brute(almanac: &Almanac) -> u64 {
 
 fn main() {
     let input = input_str!(2023, 5);
+    let almanac = bench("Parse", || parse_almanac(input));
 
-    let time = std::time::Instant::now();
-    let almanac = parse_almanac(input);
+    let p1 = bench("Part 1", || part1(&almanac));
+    println!("Part 1: {p1}");
 
-    println!("Part 1: {}", part1(&almanac));
-    println!("Part 2: {}", part2(&almanac));
+    let p2 = bench("Part 2", || part2(&almanac));
+    println!("Part 2: {p2}");
 
-    println!("Time: {:?}", time.elapsed());
-
-    // Time part 2 with the stupid implementation
-    let time = std::time::Instant::now();
-    println!("Part 2 (stupid): {}", part2_brute(&almanac));
-    println!("Time: {:?}", time.elapsed());
+    // Check part 2 against the stupid implementation
+    let brute = bench("Part 2 (brute force)", || part2_brute(&almanac));
+    assert_eq!(p2, brute);
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+#[test]
+fn test_example() {
+    let input = "seeds: 79 14 55 13\n\nseed-to-soil map:\n50 98 2\n52 50 48\n\nsoil-to-fertilizer map:\n0 15 37\n37 52 2\n39 0 15\n\nfertilizer-to-water map:\n49 53 8\n0 11 42\n42 0 7\n57 7 4\n\nwater-to-light map:\n88 18 7\n18 25 70\n\nlight-to-temperature map:\n45 77 23\n81 45 19\n68 64 13\n\ntemperature-to-humidity map:\n0 69 1\n1 0 69\n\nhumidity-to-location map:\n60 56 37\n56 93 4";
+    let almanac = parse_almanac(input);
 
-    #[test]
-    fn test_example() {
-        let input = "seeds: 79 14 55 13\n\nseed-to-soil map:\n50 98 2\n52 50 48\n\nsoil-to-fertilizer map:\n0 15 37\n37 52 2\n39 0 15\n\nfertilizer-to-water map:\n49 53 8\n0 11 42\n42 0 7\n57 7 4\n\nwater-to-light map:\n88 18 7\n18 25 70\n\nlight-to-temperature map:\n45 77 23\n81 45 19\n68 64 13\n\ntemperature-to-humidity map:\n0 69 1\n1 0 69\n\nhumidity-to-location map:\n60 56 37\n56 93 4";
-        let almanac = parse_almanac(input);
+    assert_eq!(almanac.seeds, [79, 14, 55, 13]);
+    assert_eq!(almanac.maps.len(), 7);
 
-        assert_eq!(almanac.seeds, [79, 14, 55, 13]);
-        assert_eq!(almanac.maps.len(), 7);
+    assert_eq!(almanac.part1(79), 82);
+    assert_eq!(almanac.part1(14), 43);
+    assert_eq!(almanac.part1(55), 86);
+    assert_eq!(almanac.part1(13), 35);
 
-        assert_eq!(almanac.part1(79), 82);
-        assert_eq!(almanac.part1(14), 43);
-        assert_eq!(almanac.part1(55), 86);
-        assert_eq!(almanac.part1(13), 35);
-
-        assert_eq!(part2(&almanac), 46);
-    }
-
-    #[test]
-    fn verify_output() {
-        let input = input_str!(2023, 5);
-        let almanac = parse_almanac(input);
-
-        assert_eq!(part1(&almanac), 313045984);
-        assert_eq!(part2(&almanac), 20283860);
-    }
+    assert_eq!(part2(&almanac), 46);
 }

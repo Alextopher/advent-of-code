@@ -3,7 +3,7 @@ use std::{
     collections::{BinaryHeap, HashMap},
 };
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 struct Grid<'a> {
     input: &'a [u8],
@@ -198,19 +198,12 @@ fn part2(grid: &Grid) -> Option<u32> {
 
 fn main() {
     let input = input_str!(2023, 17);
-    let grid = Grid::new(input);
+    let grid = bench("Parse", || Grid::new(input));
 
-    if let Some(cost) = part1(&grid) {
-        println!("Part 1: {}", cost);
-    } else {
-        println!("Part 1: no solution");
-    }
-
-    if let Some(cost) = part2(&grid) {
-        println!("Part 2: {}", cost);
-    } else {
-        println!("Part 2: no solution");
-    }
+    let p1 = bench("Part 1", || part1(&grid).expect("no solution"));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&grid).expect("no solution"));
+    println!("Part 2: {p2}");
 }
 
 #[test]

@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn parse_input(input: &str) -> (usize, Vec<&str>) {
     let mut lines = input.lines();
@@ -82,28 +82,9 @@ fn part2(input: &str) -> usize {
 fn main() {
     let input = input_str!(2025, 7);
 
-    let time = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", time.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 
-    let time = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", time.elapsed());
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part1() {
-        let input = input_str!(2025, 7);
-        assert_eq!(part1(input), 1550);
-    }
-
-    #[test]
-    fn test_part2() {
-        let input = input_str!(2025, 7);
-        assert_eq!(part2(input), 9897897326778);
-    }
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }

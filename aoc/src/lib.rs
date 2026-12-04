@@ -7,11 +7,11 @@ mod time;
 pub mod tree;
 pub mod unionfind;
 
-pub use aoc_macro::input_str;
+pub use aoc_macro::{input_bytes, input_str};
 pub use get_mut::GetMany;
 pub use iterstuff::IterJunk;
 pub use product::cartesian_product;
-pub use time::time;
+pub use time::bench;
 pub use tree::{Node, Tree};
 pub use unionfind::UnionFind;
 

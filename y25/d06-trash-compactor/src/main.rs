@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn part1(input: &str) -> u64 {
     let lines = input.lines().collect::<Vec<_>>();
@@ -91,31 +91,25 @@ pub fn transpose_text(input: &str) -> String {
 fn main() {
     let input = input_str!(2025, 6);
 
-    let time = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", time.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 
-    let time = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", time.elapsed());
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const EXAMPLE: &str = r"123 328  51 64
+const EXAMPLE: &str = r"123 328  51 64
  45 64  387 23
   6 98  215 314
 *   +   *   +  ";
 
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 4277556);
-    }
+#[test]
+fn part1_example() {
+    assert_eq!(part1(EXAMPLE), 4277556);
+}
 
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 3263827);
-    }
+#[test]
+fn part2_example() {
+    assert_eq!(part2(EXAMPLE), 3263827);
 }

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn part1(input: &str) -> i32 {
     let (mut lefts, mut rights) = input
@@ -56,22 +56,14 @@ fn part2(input: &str) -> usize {
 fn main() {
     let input = input_str!(2024, 1);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
-
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::part2;
-
-    #[test]
-    fn test_part2() {
-        let input = "3   4\n4   3\n2   5\n1   3\n3   9\n3   3";
-        assert_eq!(part2(input), 31);
-    }
+#[test]
+fn part2_example() {
+    let input = "3   4\n4   3\n2   5\n1   3\n3   9\n3   3";
+    assert_eq!(part2(input), 31);
 }

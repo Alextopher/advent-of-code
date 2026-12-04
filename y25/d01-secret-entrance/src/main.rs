@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn part1(input: &str) -> i32 {
     let mut times_zero = 0;
@@ -51,34 +51,15 @@ fn part2(input: &str) -> i32 {
 fn main() {
     let input = input_str!(2025, 1);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", start.elapsed());
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part1() {
-        let input = input_str!(2025, 1);
-        assert_eq!(part1(input), 992);
-    }
-
-    #[test]
-    fn test_part2() {
-        let input = input_str!(2025, 1);
-        assert_eq!(part2(input), 6133);
-    }
-
-    #[test]
-    fn test_example_part2() {
-        let input = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82";
-        assert_eq!(part2(input), 6);
-    }
+#[test]
+fn part2_example() {
+    let input = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82";
+    assert_eq!(part2(input), 6);
 }

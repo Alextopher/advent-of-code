@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Cell {
@@ -243,24 +243,19 @@ impl Grid {
 
 fn main() {
     let input = input_str!(2023, 3);
-    let grid = Grid::new(input);
+    let grid = bench("Parse", || Grid::new(input));
 
-    // time
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", grid.part1());
-    println!("Part 2: {}", grid.part2());
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || grid.part1());
+    println!("Part 1: {p1}");
+
+    let p2 = bench("Part 2", || grid.part2());
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
-
-    #[test]
-    fn test_example() {
-        let inputs = "467..114..\n...*......\n..35..633.\n......#...\n617*......\n.....+.58.\n..592.....\n......755.\n...$.*....\n.664.598..";
-        let grid = Grid::new(inputs);
-        assert_eq!(grid.part1(), 4361);
-        assert_eq!(grid.part2(), 467835);
-    }
+#[test]
+fn test_example() {
+    let inputs = "467..114..\n...*......\n..35..633.\n......#...\n617*......\n.....+.58.\n..592.....\n......755.\n...$.*....\n.664.598..";
+    let grid = Grid::new(inputs);
+    assert_eq!(grid.part1(), 4361);
+    assert_eq!(grid.part2(), 467835);
 }

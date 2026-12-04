@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn hash(s: &str) -> u8 {
     s.bytes().fold(0, |acc, b| (acc + b) * 17)
@@ -88,6 +88,8 @@ fn part2(input: &str) -> u32 {
 
 fn main() {
     let input = input_str!(2023, 15);
-    println!("Part 1: {}", part1(input));
-    println!("Part 2: {}", part2(input));
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }

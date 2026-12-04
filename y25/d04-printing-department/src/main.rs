@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 const NEIGHBORS: [(isize, isize); 8] = [
     (-1, -1),
@@ -24,7 +24,8 @@ fn part1(map: &FxHashSet<(isize, isize)>) -> usize {
         .count()
 }
 
-fn part2(mut map: FxHashSet<(isize, isize)>) -> usize {
+fn part2(map: &FxHashSet<(isize, isize)>) -> usize {
+    let mut map = map.clone();
     let initial_length = map.len();
 
     loop {
@@ -184,40 +185,32 @@ fn make_map(input: &str) -> FxHashSet<(isize, isize)> {
 }
 
 fn main() {
-    let start = std::time::Instant::now();
-    let map = make_map(input_str!(2025, 4));
-    println!("Make Map: {:?}", start.elapsed());
+    let input = input_str!(2025, 4);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(&map));
-    println!("Time: {:?}", start.elapsed());
+    let map = bench("Parse", || make_map(input));
 
-    let start = std::time::Instant::now();
-    println!("Part 2 pq: {}", part2_pq(&map));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(&map));
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2 stack: {}", part2_stack(&map));
-    println!("Time: {:?}", start.elapsed());
+    let p2 = bench("Part 2", || part2(&map));
+    println!("Part 2: {p2}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(map));
-    println!("Time: {:?}", start.elapsed());
+    // alternative implementations of part 2, which must agree with the above
+    let p2_pq = bench("Part 2 (pq)", || part2_pq(&map));
+    assert_eq!(p2, p2_pq);
+
+    let p2_stack = bench("Part 2 (stack)", || part2_stack(&map));
+    assert_eq!(p2, p2_stack);
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    let input = include_str!("../example.txt");
+    assert_eq!(part1(&make_map(input)), 13);
+}
 
-    #[test]
-    fn test_part1() {
-        let input = include_str!("../example.txt");
-        assert_eq!(part1(&make_map(input)), 13);
-    }
-
-    #[test]
-    fn test_part2() {
-        let input = include_str!("../example.txt");
-        assert_eq!(part2(make_map(input)), 43);
-    }
+#[test]
+fn part2_example() {
+    let input = include_str!("../example.txt");
+    assert_eq!(part2(&make_map(input)), 43);
 }

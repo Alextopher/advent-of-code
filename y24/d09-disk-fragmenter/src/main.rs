@@ -1,4 +1,4 @@
-use aoc::{input_str, stringstuff::CharExt, time};
+use aoc::{bench, input_str, stringstuff::CharExt};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Block {
@@ -171,21 +171,15 @@ fn part2(input: &str) -> usize {
 fn main() {
     let input = input_str!(2024, 9);
 
-    let part1 = time("Part 1", || part1(input));
-    println!("Part 1: {}", part1);
-
-    let part2 = time("Part 2", || part2(input));
-    println!("Part 2: {}", part2);
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use crate::*;
-
-    #[test]
-    fn example() {
-        let input = "2333133121414131402";
-        assert_eq!(part1(input), 1928);
-        assert_eq!(part2(input), 2858);
-    }
+#[test]
+fn example() {
+    let input = "2333133121414131402";
+    assert_eq!(part1(input), 1928);
+    assert_eq!(part2(input), 2858);
 }

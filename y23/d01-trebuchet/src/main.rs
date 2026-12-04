@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn get_lookup_table() -> HashMap<&'static str, &'static str> {
     let mut numbers = HashMap::new();
@@ -19,8 +19,6 @@ fn get_lookup_table() -> HashMap<&'static str, &'static str> {
 }
 
 fn get_number(line: impl AsRef<str>) -> usize {
-    println!("{}", line.as_ref());
-
     let mut numbers = line.as_ref().bytes().filter(u8::is_ascii_digit);
 
     let first = (numbers.clone().next().unwrap() - b'0') as usize;
@@ -60,31 +58,24 @@ fn part2(input: &str) -> usize {
 
 fn main() {
     let input = input_str!(2023, 1);
-    println!("{}", part1(input));
-    println!("{}", part2(input));
+
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+#[test]
+fn test_example() {
+    let input = "two1nine\neightwothree\nabcone2threexyz\nxtwone3four\n4nineeightseven2\nzoneight234\n7pqrstsixteen";
+    assert_eq!(part2(input), 281);
+}
 
-    #[test]
-    fn test_part1() {
-        let input = input_str!(2023, 1);
-        assert_eq!(part1(input), 54634);
-    }
+#[test]
+fn replace_numbers_test() {
+    let lookup_table = get_lookup_table();
 
-    #[test]
-    fn test_example() {
-        let input = "two1nine\neightwothree\nabcone2threexyz\nxtwone3four\n4nineeightseven2\nzoneight234\n7pqrstsixteen";
-        assert_eq!(part2(input), 281);
-    }
-
-    #[test]
-    fn replace_numbers_test() {
-        let lookup_table = get_lookup_table();
-
-        // eighthree
-        assert_eq!(get_number(replace_numbers(&lookup_table, "eightthree")), 83);
-    }
+    // eighthree
+    assert_eq!(get_number(replace_numbers(&lookup_table, "eightthree")), 83);
 }

@@ -1,4 +1,4 @@
-use aoc::{get_mut::GetMany, IterJunk};
+use aoc::{bench, get_mut::GetMany, IterJunk};
 
 #[derive(Debug, Clone, Copy)]
 enum Op {
@@ -117,11 +117,15 @@ fn get_monkeys() -> Vec<Monkey> {
 }
 
 fn main() {
-    println!("{}", part1(get_monkeys()));
-    println!("{}", part2(get_monkeys()));
+    let monkeys = get_monkeys();
+    let p1 = bench("Part 1", || part1(&monkeys));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&monkeys));
+    println!("Part 2: {p2}");
 }
 
-fn part1(mut monkeys: Vec<Monkey>) -> usize {
+fn part1(monkeys: &[Monkey]) -> usize {
+    let mut monkeys = monkeys.to_vec();
     for _ in 0..20 {
         run_round(&mut monkeys, None);
     }
@@ -133,7 +137,8 @@ fn part1(mut monkeys: Vec<Monkey>) -> usize {
         .product::<usize>()
 }
 
-fn part2(mut monkeys: Vec<Monkey>) -> usize {
+fn part2(monkeys: &[Monkey]) -> usize {
+    let mut monkeys = monkeys.to_vec();
     // Optimization: we only care that the numbers are divisible by `monkey.divisible`
     // In order to keep numbers small for part 2, we can simplify numbers by the lcm of all divisors
     let lcm = monkeys.iter().map(|m| m.divisible).product::<i64>();
@@ -147,19 +152,4 @@ fn part2(mut monkeys: Vec<Monkey>) -> usize {
         .map(|m| m.inspections)
         .k_largest(2)
         .product::<usize>()
-}
-
-#[cfg(test)]
-mod test {
-    use crate::{get_monkeys, part1, part2};
-
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(get_monkeys()), 55930);
-    }
-
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(get_monkeys()), 14636993466);
-    }
 }

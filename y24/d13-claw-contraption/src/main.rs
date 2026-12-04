@@ -1,4 +1,4 @@
-use aoc::{input_str, time};
+use aoc::{bench, input_str};
 
 // Button A: X+94, Y+34
 // Button B: X+22, Y+67
@@ -18,11 +18,8 @@ struct Problem {
 
 impl Problem {
     fn solve_p1(&self) -> Option<(usize, usize)> {
-        println!();
         let det = self.matrix[0] * self.matrix[3] - self.matrix[1] * self.matrix[2];
-        println!("{}", det);
         if det == 0 {
-            println!("Determinant is 0");
             return None;
         }
 
@@ -33,14 +30,8 @@ impl Problem {
             self.matrix[0],
         ];
 
-        println!("{:?}", inv);
-
         let a = self.x * inv[0] + self.y * inv[1];
         let b = self.x * inv[2] + self.y * inv[3];
-
-        println!("a: {}, b: {}", a, b);
-        println!("a: {}, b: {}", a / det, b / det);
-        println!("a: {}, b: {}", a % det, b % det);
 
         // 17990 - low
         if a % det == 0 && b % det == 0 {
@@ -102,9 +93,9 @@ fn part2(problems: &[Problem]) -> usize {
 
 fn main() {
     let input = input_str!(2024, 13);
-    let problems = time("Parsed", || parse(input));
-    let part1 = time("Part 1", || part1(&problems));
-    println!("Part 1: {}", part1);
-    let part2 = time("Part 2", || part2(&problems));
-    println!("Part 1: {}", part2);
+    let problems = bench("Parse", || parse(input));
+    let p1 = bench("Part 1", || part1(&problems));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&problems));
+    println!("Part 2: {p2}");
 }

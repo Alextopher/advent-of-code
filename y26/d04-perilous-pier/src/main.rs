@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_bytes};
 use itertools::Itertools;
 
 fn solve_barcode(line: &[u8]) -> Option<usize> {
@@ -27,56 +27,37 @@ fn part2(input: &[u8]) -> usize {
     solve_barcode(&barcode).unwrap_or(0)
 }
 
-use std::hint::black_box;
-use std::time::Instant;
-
-fn time<T>(label: &str, f: impl Fn() -> T) -> T {
-    const N: u32 = 1000;
-    let result = f(); // warm-up, and gives us the answer
-    let start = Instant::now();
-    for _ in 0..N {
-        black_box(f());
-    }
-    println!("{label}: {:?}/iter", start.elapsed() / N);
-    result
-}
-
 fn main() {
-    let input = input_str!(2026, 4);
+    let input = input_bytes!(2026, 4);
 
-    let p1 = time("Part 1", || part1(black_box(input.as_bytes())));
+    let p1 = bench("Part 1", || part1(input));
     println!("Part 1: {p1}");
 
-    let p2 = time("Part 2", || part2(black_box(input.as_bytes())));
+    let p2 = bench("Part 2", || part2(input));
     println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn part1() {
-        let inputs = [
-            ("?rv", 2),
-            ("o??v???y", 5),
-            ("??bg?v??", 4),
-            ("??b?????", 1),
-            ("???", 1),
-        ];
-        for (input, expected) in inputs {
-            assert_eq!(
-                solve_barcode(input.as_bytes()),
-                Some(expected),
-                "input: {input}"
-            );
-        }
+#[test]
+fn part1_examples() {
+    let inputs = [
+        ("?rv", 2),
+        ("o??v???y", 5),
+        ("??bg?v??", 4),
+        ("??b?????", 1),
+        ("???", 1),
+    ];
+    for (input, expected) in inputs {
+        assert_eq!(
+            solve_barcode(input.as_bytes()),
+            Some(expected),
+            "input: {input}"
+        );
     }
+}
 
-    #[test]
-    fn part2() {
-        let input = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
+#[test]
+fn part2_example() {
+    let input = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
 
-        assert_eq!(solve_barcode(input.as_bytes()), Some(16), "input: {input}");
-    }
+    assert_eq!(solve_barcode(input.as_bytes()), Some(16), "input: {input}");
 }

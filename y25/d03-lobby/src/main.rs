@@ -1,4 +1,4 @@
-use aoc::{IterJunk, input_str};
+use aoc::{IterJunk, bench, input_str};
 
 fn part1_best(bank: &str) -> i32 {
     let (i, c1) = bank
@@ -49,29 +49,22 @@ fn part2(input: &str) -> i64 {
 fn main() {
     let input = input_str!(2025, 3);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
 
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", start.elapsed());
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn examples() {
+    assert_eq!(part1_best("987654321111111"), 98);
+    assert_eq!(part1_best("811111111111119"), 89);
+    assert_eq!(part1_best("234234234234278"), 78);
+    assert_eq!(part1_best("818181911112111"), 92);
 
-    #[test]
-    fn test_examples() {
-        assert_eq!(part1_best("987654321111111"), 98);
-        assert_eq!(part1_best("811111111111119"), 89);
-        assert_eq!(part1_best("234234234234278"), 78);
-        assert_eq!(part1_best("818181911112111"), 92);
-
-        assert_eq!(part2_best("987654321111111"), 987654321111);
-        assert_eq!(part2_best("811111111111119"), 811111111119);
-        assert_eq!(part2_best("234234234234278"), 434234234278);
-        assert_eq!(part2_best("818181911112111"), 888911112111);
-    }
+    assert_eq!(part2_best("987654321111111"), 987654321111);
+    assert_eq!(part2_best("811111111111119"), 811111111119);
+    assert_eq!(part2_best("234234234234278"), 434234234278);
+    assert_eq!(part2_best("818181911112111"), 888911112111);
 }

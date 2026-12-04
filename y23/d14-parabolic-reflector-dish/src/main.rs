@@ -1,6 +1,6 @@
 use std::hash::{DefaultHasher, Hasher};
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 use itertools::Itertools;
 use nohash_hasher::IntMap;
 
@@ -239,35 +239,22 @@ fn part2(mut reflector: Reflector) -> usize {
 
 fn main() {
     let input = input_str!(2023, 14);
-
-    let start = std::time::Instant::now();
-    let reflector = Reflector::from_str(input);
-    println!("Parse: {:?}", start.elapsed());
-
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(reflector.clone()));
-    println!("Time: {:?}", start.elapsed());
-
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(reflector));
-    println!("Time: {:?}", start.elapsed());
+    let reflector = bench("Parse", || Reflector::from_str(input));
+    let p1 = bench("Part 1", || part1(reflector.clone()));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(reflector.clone()));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn example() {
+    let input = "O....#....\nO.OO#....#\n.....##...\nOO.#O....O\n.O.....O#.\nO.#..O.#.#\n..O..#O..O\n.......O..\n#....###..\n#OO..#....";
 
-    #[test]
-    fn test_example() {
-        let input = "O....#....\nO.OO#....#\n.....##...\nOO.#O....O\n.O.....O#.\nO.#..O.#.#\n..O..#O..O\n.......O..\n#....###..\n#OO..#....";
+    let reflector = Reflector::from_str(input);
 
-        let reflector = Reflector::from_str(input);
-        println!("{}", reflector);
+    let r1 = reflector.clone();
+    assert_eq!(part1(r1), 136);
 
-        let r1 = reflector.clone();
-        assert_eq!(part1(r1), 136);
-
-        let r2 = reflector.clone();
-        assert_eq!(part2(r2), 64);
-    }
+    let r2 = reflector.clone();
+    assert_eq!(part2(r2), 64);
 }

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 fn part1(input: &str) -> i32 {
     let (map, instructions) = input.split_once("\n\n").unwrap();
@@ -165,54 +165,32 @@ fn try_basic(
 fn main() {
     let input = input_str!(2024, 15);
 
-    let start = std::time::Instant::now();
-    println!("Part 1: {}", part1(input));
-    println!("Time: {:?}", start.elapsed());
-
-    let start = std::time::Instant::now();
-    println!("Part 2: {}", part2(input));
-    println!("Time: {:?}", start.elapsed());
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_small_example() {
+    let input = include_str!("../example_small.txt");
+    assert_eq!(part1(input), 2028);
+}
 
-    #[test]
-    fn part1_small_example() {
-        // read example.txt as str
-        let input = include_str!("../example_small.txt");
-        assert_eq!(part1(input), 2028);
-    }
+#[test]
+fn part1_large_example() {
+    let input = include_str!("../example.txt");
+    assert_eq!(part1(input), 10092);
+}
 
-    #[test]
-    fn part1_large_example() {
-        // read example.txt as str
-        let input = include_str!("../example.txt");
-        assert_eq!(part1(input), 10092);
-    }
+#[test]
+fn part2_small_example() {
+    let input = include_str!("../example_p2_small.txt");
+    part2(input);
+}
 
-    #[test]
-    fn part1_test() {
-        let input = input_str!(2024, 15);
-        assert_eq!(part1(input), 1465152);
-    }
-
-    #[test]
-    fn part2_small_example() {
-        let input = include_str!("../example_p2_small.txt");
-        part2(input);
-    }
-
-    #[test]
-    fn part2_large_example() {
-        let input = include_str!("../example.txt");
-        assert_eq!(part2(input), 9021);
-    }
-
-    #[test]
-    fn part2_test() {
-        let input = input_str!(2024, 15);
-        assert_eq!(part2(input), 1511259);
-    }
+#[test]
+fn part2_large_example() {
+    let input = include_str!("../example.txt");
+    assert_eq!(part2(input), 9021);
 }

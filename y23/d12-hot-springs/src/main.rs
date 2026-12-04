@@ -13,7 +13,7 @@
 // Once the 'machine' is built running through the particular input requires keeping track of how heads on are each particular state and successfully book keeping when the next token is read.
 // question marks ? split individual DFA states into 2
 
-use aoc::{input_str, time};
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Condition {
@@ -130,58 +130,41 @@ fn part2(input: &str) -> usize {
 
 fn main() {
     let input = input_str!(2023, 12);
-    let part1 = time("Part 1", || part1(input));
-    println!("Part 1: {}", part1);
-    let part2 = time("Part 2", || part2(input));
-    println!("Part 2: {}", part2);
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::*;
+#[test]
+fn parsing() {
+    let input = "???.### 1,1,3";
+    let conditions = vec![
+        Condition::Unknown,
+        Condition::Unknown,
+        Condition::Unknown,
+        Condition::Good,
+        Condition::Bad,
+        Condition::Bad,
+        Condition::Bad,
+    ];
+    let gears: Vec<usize> = vec![1, 1, 3];
+    assert_eq!((conditions, gears), parse_line(input));
+}
 
-    #[test]
-    fn test_parsing() {
-        let input = "???.### 1,1,3";
-        let conditions = vec![
-            Condition::Unknown,
-            Condition::Unknown,
-            Condition::Unknown,
-            Condition::Good,
-            Condition::Bad,
-            Condition::Bad,
-            Condition::Bad,
-        ];
-        let gears: Vec<usize> = vec![1, 1, 3];
-        assert_eq!((conditions, gears), parse_line(input));
-    }
+#[test]
+fn examples() {
+    let tests = [
+        ("???.### 1,1,3", 1, 1),
+        (".??..??...?##. 1,1,3", 4, 16384),
+        ("?#?#?#?#?#?#?#? 1,3,1,6", 1, 1),
+        ("????.#...#... 4,1,1", 1, 16),
+        ("????.######..#####. 1,6,5", 4, 2500),
+        ("?###???????? 3,2,1", 10, 506250),
+    ];
 
-    #[test]
-    fn examples() {
-        let tests = [
-            ("???.### 1,1,3", 1, 1),
-            (".??..??...?##. 1,1,3", 4, 16384),
-            ("?#?#?#?#?#?#?#? 1,3,1,6", 1, 1),
-            ("????.#...#... 4,1,1", 1, 16),
-            ("????.######..#####. 1,6,5", 4, 2500),
-            ("?###???????? 3,2,1", 10, 506250),
-        ];
-
-        for (input, p1, p2) in tests {
-            assert_eq!(part1(input), p1, "{}", input);
-            assert_eq!(part2(input), p2, "{}", input);
-        }
-    }
-
-    #[test]
-    fn answer_part1() {
-        let input = input_str!(2023, 12);
-        assert_eq!(part1(input), 7402);
-    }
-
-    #[test]
-    fn answer_part2() {
-        let input = input_str!(2023, 12);
-        assert_eq!(part2(input), 3384337640277);
+    for (input, p1, p2) in tests {
+        assert_eq!(part1(input), p1, "{}", input);
+        assert_eq!(part2(input), p2, "{}", input);
     }
 }

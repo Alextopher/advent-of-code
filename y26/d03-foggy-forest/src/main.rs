@@ -1,4 +1,4 @@
-use aoc::input_str;
+use aoc::{bench, input_str};
 use itertools::Itertools;
 use rustc_hash::FxHashSet;
 
@@ -57,26 +57,12 @@ fn part2(input: &str) -> usize {
         .count()
 }
 
-use std::hint::black_box;
-use std::time::Instant;
-
-fn time<T>(label: &str, f: impl Fn() -> T) -> T {
-    const N: u32 = 100;
-    let result = f(); // warm-up, and gives us the answer
-    let start = Instant::now();
-    for _ in 0..N {
-        black_box(f());
-    }
-    println!("{label}: {:?}/iter", start.elapsed() / N);
-    result
-}
-
 fn main() {
     let input = input_str!(2026, 3);
 
-    let p1 = time("Part 1", || part1(black_box(&input)));
+    let p1 = bench("Part 1", || part1(input));
     println!("Part 1: {p1}");
 
-    let p2 = time("Part 2", || part2(black_box(&input)));
+    let p2 = bench("Part 2", || part2(input));
     println!("Part 2: {p2}");
 }

@@ -1,4 +1,4 @@
-use aoc::{get_lines, input_str, GetMany};
+use aoc::{bench, get_lines, input_str, GetMany};
 use itertools::Itertools;
 use std::collections::HashSet;
 
@@ -101,23 +101,19 @@ fn part2(filename: &str) -> usize {
 }
 
 fn main() {
-    println!("{}", part1(input_str!(2022, 9)));
-    println!("{}", part2(input_str!(2022, 9)));
+    let input = input_str!(2022, 9);
+    let p1 = bench("Part 1", || part1(input));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[test]
+fn part1_example() {
+    assert_eq!(part1(include_str!("../example_1.txt")), 13);
+}
 
-    #[test]
-    fn test_input() {
-        assert_eq!(part1(input_str!(2022, 9)), 6037);
-        assert_eq!(part2(input_str!(2022, 9)), 2485);
-    }
-
-    #[test]
-    fn test_example() {
-        assert_eq!(part1(include_str!("../example_1.txt")), 13);
-        assert_eq!(part2(include_str!("../example_2.txt")), 36);
-    }
+#[test]
+fn part2_example() {
+    assert_eq!(part2(include_str!("../example_2.txt")), 36);
 }

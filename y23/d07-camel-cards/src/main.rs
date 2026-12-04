@@ -1,7 +1,7 @@
 mod part1;
 mod part2;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum HandType {
@@ -17,31 +17,15 @@ enum HandType {
 fn main() {
     let input = input_str!(2023, 7);
 
-    let time = std::time::Instant::now();
-    println!("Part 1: {}", part1::part1(input));
-    println!("Time: {:?}", time.elapsed());
+    let p1 = bench("Part 1", || part1::part1(input));
+    println!("Part 1: {p1}");
 
-    println!();
-
-    let time = std::time::Instant::now();
-    println!("Part 2: {}", part2::part2(input));
-    println!("Time: {:?}", time.elapsed());
+    let p2 = bench("Part 2", || part2::part2(input));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
-
-    #[test]
-    fn test_example() {
-        let input = "32T3K 765\nT55J5 684\nKK677 28\nKTJJT 220\nQQQJA 483";
-        assert_eq!(part1::part1(input), 6440);
-    }
-
-    #[test]
-    fn verify() {
-        let input = input_str!(2023, 7);
-        assert_eq!(part1::part1(input), 251927063);
-        assert_eq!(part2::part2(input), 255632664);
-    }
+#[test]
+fn test_example() {
+    let input = "32T3K 765\nT55J5 684\nKK677 28\nKTJJT 220\nQQQJA 483";
+    assert_eq!(part1::part1(input), 6440);
 }

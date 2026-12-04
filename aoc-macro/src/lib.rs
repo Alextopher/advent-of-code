@@ -2,7 +2,8 @@
 //! file if needed, and then read the input file. Returns a `&'static str` containing the contents of the file.
 
 /// This macro will download the input file if needed, and then read the input file.
-/// Returns a `&'static str` containing the contents of the file.
+/// Returns a `&'static str` containing the contents of the file, passed through
+/// `std::hint::black_box` (so it cannot be used in `const` contexts).
 ///
 /// # Arguments
 ///
@@ -30,11 +31,34 @@ impl Parse for InputArgs {
     }
 }
 
+/// Like [`input_str!`], but returns the contents as a `&'static [u8]`.
+///
+/// # Arguments
+///
+/// * `year` - the year of the advent of code challenge
+/// * `day` - the day of the advent of code challenge
+#[proc_macro]
+pub fn input_bytes(input: TokenStream) -> TokenStream {
+    let args = syn::parse_macro_input!(input as InputArgs);
+    let input = read_input(&args);
+
+    let input = format!("::std::hint::black_box(r#\"{}\"#.as_bytes())", input);
+    input.parse().expect("Failed to parse input as TokenStream")
+}
+
 #[proc_macro]
 pub fn input_str(input: TokenStream) -> TokenStream {
-    // Parse the input arguments
     let args = syn::parse_macro_input!(input as InputArgs);
+    let input = read_input(&args);
 
+    // Return the input as a raw string literal, hidden behind `black_box` so the
+    // optimizer can't constant-fold solutions (which would skew benchmarks).
+    let input = format!("::std::hint::black_box(r#\"{}\"#)", input);
+    input.parse().expect("Failed to parse input as TokenStream")
+}
+
+/// Read the input file for the given puzzle, downloading it first if needed.
+fn read_input(args: &InputArgs) -> String {
     // Construct the input file path
     let input_file = format!("inputs/{}-{:02}.txt", args.year, args.day);
     let input_file = std::path::Path::new(&input_file);
@@ -76,12 +100,7 @@ pub fn input_str(input: TokenStream) -> TokenStream {
         std::fs::write(input_file, content).expect("Failed to write input file");
     }
 
-    // Read the input file
-    let input = std::fs::read_to_string(input_file).expect("Failed to read input file");
-
-    // Return the input as a raw string literal
-    let input = format!("r#\"{}\"#", input);
-    input.parse().expect("Failed to parse input as TokenStream")
+    std::fs::read_to_string(input_file).expect("Failed to read input file")
 }
 
 /// Get the session cookie from environment variable or file

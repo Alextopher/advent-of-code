@@ -192,7 +192,6 @@ version = "0.1.0"
 dependencies = [
  "aoc",
  "itertools 0.15.0",
- "rayon",
  "rustc-hash",
 ]
 
@@ -2075,6 +2074,9 @@ dependencies = [
 [[package]]
 name = "y23d06"
 version = "0.1.0"
+dependencies = [
+ "aoc",
+]
 
 [[package]]
 name = "y23d07"

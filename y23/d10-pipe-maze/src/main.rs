@@ -9,7 +9,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 use itertools::Itertools;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -191,17 +191,11 @@ fn shoelace_formula(points: &[(i64, i64)]) -> i64 {
     sum / 2
 }
 
-fn main() {
-    let input = input_str!(2023, 10);
-    let graph = parse_graph(input);
+fn part1(cycle: &[(usize, usize)]) -> usize {
+    cycle.len() / 2
+}
 
-    println!("{}", graph);
-
-    // Run the cycle finder
-    let cycle = graph.find_cycle();
-
-    println!("{}", cycle.len() / 2);
-
+fn part2(cycle: &[(usize, usize)]) -> i64 {
     // Find the area of the cycle
     let points: Vec<(i64, i64)> = cycle
         .iter()
@@ -211,34 +205,28 @@ fn main() {
 
     let area = shoelace_formula(&points);
     let length = cycle.len() as i64 / 2;
-    let result = area - length + 1;
-
-    println!("{}", result);
+    area - length + 1
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+fn main() {
+    let input = input_str!(2023, 10);
+    let graph = bench("Parse", || parse_graph(input));
 
-    #[test]
-    fn test_example_2() {
-        let input = ".F----7F7F7F7F-7....\n.|F--7||||||||FJ....\n.||.FJ||||||||L7....\nFJL7L7LJLJ||LJ.L-7..\nL--J.L7...LJS7F-7L7.\n....F-J..F7FJ|L7L7L7\n....L7.F7||L7|.L7L7|\n.....|FJLJ|FJ|F7|.LJ\n....FJL-7.||.||||...\n....L---J.LJ.LJLJ...";
-        let graph = parse_graph(input);
-        let cycle = graph.find_cycle();
+    // Run the cycle finder
+    let cycle = bench("Cycle", || graph.find_cycle());
 
-        println!("{}", cycle.len() / 2);
+    let p1 = bench("Part 1", || part1(&cycle));
+    println!("Part 1: {p1}");
+    let p2 = bench("Part 2", || part2(&cycle));
+    println!("Part 2: {p2}");
+}
 
-        // shoelace formula
-        let points: Vec<(i64, i64)> = cycle
-            .iter()
-            .cloned()
-            .map(|(x, y)| (x as i64, y as i64))
-            .collect();
+#[test]
+fn example_2_runs() {
+    let input = ".F----7F7F7F7F-7....\n.|F--7||||||||FJ....\n.||.FJ||||||||L7....\nFJL7L7LJLJ||LJ.L-7..\nL--J.L7...LJS7F-7L7.\n....F-J..F7FJ|L7L7L7\n....L7.F7||L7|.L7L7|\n.....|FJLJ|FJ|F7|.LJ\n....FJL-7.||.||||...\n....L---J.LJ.LJLJ...";
+    let graph = parse_graph(input);
+    let cycle = graph.find_cycle();
 
-        let area = shoelace_formula(&points);
-
-        println!("{}", area);
-
-        println!("{}", area - (cycle.len() / 2) as i64 + 1);
-    }
+    println!("{}", part1(&cycle));
+    println!("{}", part2(&cycle));
 }

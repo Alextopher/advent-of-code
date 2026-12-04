@@ -1,11 +1,9 @@
 // Packet data consists of lists and integers. Each list starts with [, ends with ], and contains zero or
 // more comma-separated values (either integers or other lists).
 
-#![feature(iter_array_chunks)]
-
 use std::cmp::Ordering;
 
-use aoc::input_str;
+use aoc::{bench, input_str};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Token {
@@ -120,162 +118,144 @@ impl Ord for PacketData {
     }
 }
 
-fn part1(input: &str) -> usize {
-    // Filter inputs down to just include tokens
-    let tokens = input.lines().filter_map(|line| {
-        if line.starts_with('[') && line.ends_with(']') {
-            Some(parse(line))
-        } else {
-            None
-        }
-    });
+fn parse_packets(input: &str) -> Vec<PacketData> {
+    // Filter inputs down to just include packets
+    input
+        .lines()
+        .filter(|line| line.starts_with('[') && line.ends_with(']'))
+        .map(parse)
+        .collect()
+}
 
-    tokens
-        .array_chunks::<2>()
+fn part1(packets: &[PacketData]) -> usize {
+    packets
+        .chunks_exact(2)
         .enumerate()
-        .filter_map(|(i, chunk)| {
-            let left = &chunk[0];
-            let right = &chunk[1];
-
-            if left < right {
-                Some(i + 1)
-            } else {
-                None
-            }
-        })
+        .filter(|(_, pair)| pair[0] < pair[1])
+        .map(|(i, _)| i + 1)
         .sum()
 }
 
-fn part2(input: &str) -> usize {
-    // Filter inputs down to just include tokens
-    let mut tokens: Vec<PacketData> = input
-        .lines()
-        .filter_map(|line| {
-            if line.starts_with('[') && line.ends_with(']') {
-                Some(parse(line))
-            } else {
-                None
-            }
-        })
-        .collect();
+fn part2(packets: &[PacketData]) -> usize {
+    let mut packets = packets.to_vec();
 
     // Add [[2]] and [[6]] to the list
     let two = PacketData::List(vec![PacketData::Integer(2)]);
     let six = PacketData::List(vec![PacketData::Integer(6)]);
 
-    tokens.push(two.clone());
-    tokens.push(six.clone());
+    packets.push(two.clone());
+    packets.push(six.clone());
 
-    tokens.sort_unstable();
+    packets.sort_unstable();
 
     // Find the index of [[2]] and [[6]]
-    let index_2 = tokens.iter().position(|x| x == &two).unwrap();
-    let index_6 = tokens.iter().position(|x| x == &six).unwrap();
+    let index_2 = packets.iter().position(|x| x == &two).unwrap();
+    let index_6 = packets.iter().position(|x| x == &six).unwrap();
 
     (index_2 + 1) * (index_6 + 1)
 }
 
 fn main() {
     let input = input_str!(2022, 13);
-    println!("{}", part1(input));
-    println!("{}", part2(input));
+    let packets = bench("Parse", || parse_packets(input));
+
+    let p1 = bench("Part 1", || part1(&packets));
+    println!("Part 1: {p1}");
+
+    let p2 = bench("Part 2", || part2(&packets));
+    println!("Part 2: {p2}");
 }
 
-#[cfg(test)]
-mod test {
-    use super::*;
+#[test]
+fn test_parsing() {
+    use PacketData::*;
 
     fn parse_and_compare(input: &str, expected: PacketData) {
         let actual = parse(input);
         assert_eq!(actual, expected);
     }
 
-    #[test]
-    fn test_parsing() {
-        use PacketData::*;
+    // [1,1,3,1,1]
+    parse_and_compare(
+        "[1,1,3,1,1]",
+        List(vec![
+            Integer(1),
+            Integer(1),
+            Integer(3),
+            Integer(1),
+            Integer(1),
+        ]),
+    );
 
-        // [1,1,3,1,1]
-        parse_and_compare(
-            "[1,1,3,1,1]",
+    // [[1],[2,3,4]]
+    parse_and_compare(
+        "[[1],[2,3,4]]",
+        List(vec![
+            List(vec![Integer(1)]),
+            List(vec![Integer(2), Integer(3), Integer(4)]),
+        ]),
+    );
+
+    // [[1],4]
+    parse_and_compare("[[1],4]", List(vec![List(vec![Integer(1)]), Integer(4)]));
+
+    // [9]
+    parse_and_compare("[9]", List(vec![Integer(9)]));
+
+    // [[8,7,6]]
+    parse_and_compare(
+        "[[8,7,6]]",
+        List(vec![List(vec![Integer(8), Integer(7), Integer(6)])]),
+    );
+
+    // [[[]]]
+    parse_and_compare("[[[]]]", List(vec![List(vec![List(vec![])])]));
+
+    // [1,[2,[3,[4,[5,6,0]]]],8,9]
+    parse_and_compare(
+        "[1,[2,[3,[4,[5,6,0]]]],8,9]",
+        List(vec![
+            Integer(1),
             List(vec![
-                Integer(1),
-                Integer(1),
-                Integer(3),
-                Integer(1),
-                Integer(1),
-            ]),
-        );
-
-        // [[1],[2,3,4]]
-        parse_and_compare(
-            "[[1],[2,3,4]]",
-            List(vec![
-                List(vec![Integer(1)]),
-                List(vec![Integer(2), Integer(3), Integer(4)]),
-            ]),
-        );
-
-        // [[1],4]
-        parse_and_compare("[[1],4]", List(vec![List(vec![Integer(1)]), Integer(4)]));
-
-        // [9]
-        parse_and_compare("[9]", List(vec![Integer(9)]));
-
-        // [[8,7,6]]
-        parse_and_compare(
-            "[[8,7,6]]",
-            List(vec![List(vec![Integer(8), Integer(7), Integer(6)])]),
-        );
-
-        // [[[]]]
-        parse_and_compare("[[[]]]", List(vec![List(vec![List(vec![])])]));
-
-        // [1,[2,[3,[4,[5,6,0]]]],8,9]
-        parse_and_compare(
-            "[1,[2,[3,[4,[5,6,0]]]],8,9]",
-            List(vec![
-                Integer(1),
+                Integer(2),
                 List(vec![
-                    Integer(2),
+                    Integer(3),
                     List(vec![
-                        Integer(3),
-                        List(vec![
-                            Integer(4),
-                            List(vec![Integer(5), Integer(6), Integer(0)]),
-                        ]),
+                        Integer(4),
+                        List(vec![Integer(5), Integer(6), Integer(0)]),
                     ]),
                 ]),
-                Integer(8),
-                Integer(9),
             ]),
-        );
-    }
+            Integer(8),
+            Integer(9),
+        ]),
+    );
+}
 
-    // Test example orderings
-    #[test]
-    fn test_ord() {
-        // [1,1,3,1,1] < [1,1,5,1,1]
-        assert!(parse("[1,1,3,1,1]") < parse("[1,1,5,1,1]"));
-        // [[1],[2,3,4]] < [[1],4]
-        assert!(parse("[[1],[2,3,4]]") < parse("[[1],4]"));
-        // [9] > [[8,7,6]]
-        assert!(parse("[9]") > parse("[[8,7,6]]"));
-        // [[4,4],4,4] < [[4,4],4,4,4]
-        assert!(parse("[[4,4],4,4]") < parse("[[4,4],4,4,4]"));
-        //[7,7,7,7] > [7,7,7]
-        assert!(parse("[7,7,7,7]") > parse("[7,7,7]"));
-        // [] < [3]
-        assert!(parse("[]") < parse("[3]"));
-        // [[[]]] > [[]]
-        assert!(parse("[[[]]]") > parse("[[]]"));
-        // [1,[2,[3,[4,[5,6,7]]]],8,9] > [1,[2,[3,[4,[5,6,0]]]],8,9]
-        assert!(parse("[1,[2,[3,[4,[5,6,7]]]],8,9]") > parse("[1,[2,[3,[4,[5,6,0]]]],8,9]"));
-    }
+// Test example orderings
+#[test]
+fn test_ord() {
+    // [1,1,3,1,1] < [1,1,5,1,1]
+    assert!(parse("[1,1,3,1,1]") < parse("[1,1,5,1,1]"));
+    // [[1],[2,3,4]] < [[1],4]
+    assert!(parse("[[1],[2,3,4]]") < parse("[[1],4]"));
+    // [9] > [[8,7,6]]
+    assert!(parse("[9]") > parse("[[8,7,6]]"));
+    // [[4,4],4,4] < [[4,4],4,4,4]
+    assert!(parse("[[4,4],4,4]") < parse("[[4,4],4,4,4]"));
+    //[7,7,7,7] > [7,7,7]
+    assert!(parse("[7,7,7,7]") > parse("[7,7,7]"));
+    // [] < [3]
+    assert!(parse("[]") < parse("[3]"));
+    // [[[]]] > [[]]
+    assert!(parse("[[[]]]") > parse("[[]]"));
+    // [1,[2,[3,[4,[5,6,7]]]],8,9] > [1,[2,[3,[4,[5,6,0]]]],8,9]
+    assert!(parse("[1,[2,[3,[4,[5,6,7]]]],8,9]") > parse("[1,[2,[3,[4,[5,6,0]]]],8,9]"));
+}
 
-    #[test]
-    fn test_example() {
-        let input = include_str!("../example.txt");
-        assert_eq!(part1(input), 13);
-        assert_eq!(part2(input), 140);
-    }
+#[test]
+fn test_example() {
+    let packets = parse_packets(include_str!("../example.txt"));
+    assert_eq!(part1(&packets), 13);
+    assert_eq!(part2(&packets), 140);
 }
