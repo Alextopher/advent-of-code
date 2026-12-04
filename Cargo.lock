@@ -192,6 +192,15 @@ version = "0.1.0"
 dependencies = [
  "aoc",
  "itertools 0.15.0",
+ "rayon",
+ "rustc-hash",
+]
+
+[[package]]
+name = "d04-perilous-pier"
+version = "0.1.0"
+dependencies = [
+ "aoc",
 ]
 
 [[package]]
