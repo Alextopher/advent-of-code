@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use aoc::{bench, input_str};
 use itertools::*;
 use rustc_hash::FxHashSet;
@@ -44,27 +42,38 @@ fn parse_input(input: &str) -> Vec<Instructions> {
 
 // converts a decimal number to an octal number
 // WITHOUT using a string method, merely arithmetic
-fn oct(display: u32) -> u32 {
-    let mut ans = 0;
-    let mut n = display;
-    while n > 0 {
-        ans = ans * 10 + n % 8;
+fn oct(mut n: u32) -> u32 {
+    let mut result = 0;
+    let mut place = 1;
+    // do-while so that 0 still yields one digit
+    loop {
+        result += n % 8 * place;
+        place *= 10;
         n /= 8;
+        if n == 0 {
+            break result;
+        }
     }
-    ans
 }
 
 // replaces decimal digits in a number
 // WITHOUT using a string method, merely arithmetic
-fn replace(display: u32, from: u32, to: u32) -> u32 {
-    let mut ans = 0;
-    let mut n = display;
-    while n > 0 {
-        let digit = n % 10;
-        ans = ans * 10 + (if digit == from { to } else { digit });
+fn replace(mut n: u32, from: u32, to: u32) -> u32 {
+    let mut result = 0;
+    let mut place = 1;
+    // do-while so that a display of 0 still has one digit to replace
+    loop {
+        let digit = match n % 10 {
+            d if d == from => to,
+            d => d,
+        };
+        result += digit * place;
+        place *= 10;
         n /= 10;
+        if n == 0 {
+            break result;
+        }
     }
-    ans
 }
 
 fn op(display: u32, inst: &Instructions) -> Option<u32> {
@@ -81,22 +90,24 @@ fn op(display: u32, inst: &Instructions) -> Option<u32> {
     (ans < 10000).then(|| ans)
 }
 
-/// Displays produced by every ordered sequence (repeats allowed) of `len` instructions.
-fn displays(instructions: &[Instructions], len: usize) -> impl Iterator<Item = u32> + '_ {
-    std::iter::repeat_n(instructions.iter(), len)
-        .multi_cartesian_product()
-        .map(|seq| {
-            seq.iter()
-                .fold(0, |display, inst| op(display, inst).unwrap())
-        })
-}
-
 fn part1(instructions: &[Instructions]) -> u32 {
-    let unique: HashSet<u32> = (1..=3)
-        .flat_map(|len| displays(instructions, len))
-        .collect();
+    let mut unique = FxHashSet::default();
+    let mut layer = vec![0];
 
-    unique.into_iter().sum()
+    for _ in 0..3 {
+        layer = layer
+            .iter()
+            .cartesian_product(instructions)
+            .filter_map(|(&display, inst)| op(display, inst))
+            .collect();
+
+        layer.sort_unstable();
+        layer.dedup();
+
+        unique.extend(&layer);
+    }
+
+    unique.iter().sum()
 }
 
 fn part2(instructions: &[Instructions]) -> u32 {
