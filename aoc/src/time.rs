@@ -4,6 +4,10 @@ use std::time::{Duration, Instant};
 /// Time budget spent benchmarking in [`bench`].
 const BENCH_BUDGET: Duration = Duration::from_secs(1);
 
+/// Setting this environment variable (to anything) makes [`bench`] run `f`
+/// exactly once, which is all that's needed when only the answers matter.
+const NO_BENCH_ENV: &str = "AOC_NO_BENCH";
+
 /// Benchmark `f` by running it repeatedly for approximately one second and
 /// printing the average time per iteration. Returns the result of the first
 /// (warm-up) run so the answer can still be printed.
@@ -16,7 +20,7 @@ pub fn bench<T>(label: &str, f: impl Fn() -> T) -> T {
     let start = Instant::now();
     let result = f(); // warm-up, and gives us the answer
     let first = start.elapsed();
-    if first >= BENCH_BUDGET {
+    if first >= BENCH_BUDGET || std::env::var_os(NO_BENCH_ENV).is_some() {
         println!("{label}: {first:?} (1 run)");
         return result;
     }

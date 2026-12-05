@@ -38,7 +38,6 @@ members = [
     "y23/d05-if-you-give-a-seed-a-fertilizer",
     "y23/d06-wait-for-it",
     "y23/d07-camel-cards",
-    "y23/d08-brute-forced",
     "y23/d08-haunted-wasteland",
     "y23/d09-mirage-maintenance",
     "y23/d10-pipe-maze",
@@ -80,5 +79,5 @@ members = [
     "y26/d01-dusty-shed",
     "y26/d02-fulminating-farmland",
     "y26/d03-foggy-forest",
-    "y26/d04-perilous-pier", "y23/d18-lavaduct-lagoon",
+    "y26/d04-perilous-pier", "y23/d18-lavaduct-lagoon", "y24/d20-race-condition", "y26/d05-rhythmic-factory",
 ]
