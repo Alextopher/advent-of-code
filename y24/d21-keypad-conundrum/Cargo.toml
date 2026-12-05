@@ -1,0 +1,9 @@
+[package]
+name = "d21-keypad-conundrum"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aoc = { path = "../../aoc" }
+rustc-hash = "2.1.4"
+smallvec = "1.16.6"

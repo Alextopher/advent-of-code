@@ -283,6 +283,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "d21-keypad-conundrum"
+version = "0.1.0"
+dependencies = [
+ "aoc",
+ "rustc-hash",
+ "smallvec",
+]
+
+[[package]]
 name = "darling"
 version = "0.14.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

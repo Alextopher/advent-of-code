@@ -1,4 +1,4 @@
-use std::{cmp::Reverse, collections::HashSet};
+use std::collections::HashMap;
 
 use aoc::{bench, input_bytes};
 
@@ -41,125 +41,196 @@ impl<'a> Racetrack<'a> {
         y * (self.width + 1) + x
     }
 
-    /// Get the byte at `(x, y)` in the grid.
-    fn neighbors(&self, (x, y): (usize, usize)) -> [Option<(usize, usize, u8)>; 4] {
-        let mut neighbors = [None; 4];
-        if x > 0 {
-            neighbors[0] = self.get_neighbor((x, y), (x - 1, y));
-        }
-        if x < self.width - 1 {
-            neighbors[1] = self.get_neighbor((x, y), (x + 1, y));
-        }
-        if y > 0 {
-            neighbors[2] = self.get_neighbor((x, y), (x, y - 1));
-        }
-        if y < self.height - 1 {
-            neighbors[3] = self.get_neighbor((x, y), (x, y + 1));
-        }
-        neighbors
-    }
-
-    fn get_neighbor(
-        &self,
-        (x, y): (usize, usize),
-        (nx, ny): (usize, usize),
-    ) -> Option<(usize, usize, u8)> {
-        if nx >= self.width || ny >= self.height {
+    /// Returns the byte at `(x, y)` in the grid.
+    fn get(&self, (x, y): (usize, usize)) -> Option<u8> {
+        if x >= self.width || y >= self.height {
             return None;
         }
-        Some((nx, ny, self.grid[self.index((nx, ny))]))
+        Some(self.grid[self.index((x, y))])
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-struct State {
-    position: (usize, usize),
-    cheats: u8,
-    cost: usize,
-}
+fn part1<F: Fn(usize) -> bool>(grid: &Racetrack, p: F) -> usize {
+    let mut path = vec![grid.start];
+    let mut prev: Option<(usize, usize)> = None;
+    let mut current = grid.start;
 
-impl Ord for State {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.cost.cmp(&other.cost)
+    while current != grid.finish {
+        let next = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+            .into_iter()
+            .find_map(|(dx, dy)| {
+                let n = (
+                    current.0.strict_add_signed(dx),
+                    current.1.strict_add_signed(dy),
+                );
+
+                (Some(n) != prev && grid.get(n).is_some_and(|c| c != b'#')).then_some(n)
+            })
+            .expect("should only be a single path");
+
+        prev = Some(current);
+        current = next;
+        path.push(current);
     }
-}
 
-impl PartialOrd for State {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
-fn part1_neighbors(grid: &Racetrack, state: &State) -> [Option<State>; 4] {
-    let can_cheat = state.cheats > 0;
-
-    let mut neighbors = [None; 4];
-    for (index, (nx, ny, cell)) in grid
-        .neighbors(state.position)
-        .into_iter()
-        .flatten()
+    let distances: HashMap<(usize, usize), usize> = path
+        .iter()
         .enumerate()
-    {
-        if cell == b'#' && can_cheat {
-            neighbors[index] = Some(State {
-                position: (nx, ny),
-                cheats: state.cheats - 1,
-                cost: state.cost + 1,
-            });
-        } else if cell == b'.' {
-            neighbors[index] = Some(State {
-                position: (nx, ny),
-                cheats: state.cheats,
-                cost: state.cost + 1,
-            });
-        }
-    }
+        .map(|(i, cell)| (*cell, i))
+        .collect();
 
-    neighbors
-}
+    let mut good_cuts = 0;
+    for (dist, (x, y)) in path.iter().enumerate() {
+        let skips = [(0, 2), (0, -2), (-2, 0), (2, 0)];
+        for (dx, dy) in skips {
+            // check if x + dx and y + dy are within bounds (without panic on underflow)
+            if x.checked_add_signed(dx).is_some() && y.checked_add_signed(dy).is_some() {
+                let skip = (
+                    x.checked_add_signed(dx).unwrap(),
+                    y.checked_add_signed(dy).unwrap(),
+                );
 
-fn part1(grid: &Racetrack) -> usize {
-    let mut stack = Vec::new();
-    let mut visited = HashSet::new();
-    let mut wins = 0;
+                let Some(&skip_dist) = distances.get(&skip) else {
+                    continue;
+                };
 
-    stack.push(State {
-        position: grid.start,
-        cheats: 2,
-        cost: 0,
-    });
-
-    while let Some(state) = stack.pop() {
-        if visited.contains(&state) {
-            continue;
-        }
-
-        if state.position == grid.finish {
-            continue;
-        }
-
-        best.insert(state, state.cost);
-        for neighbor in part1_neighbors(&grid, &state) {
-            if let Some(neighbor) = neighbor {
-                pq.push(Reverse(neighbor));
+                if p(skip_dist.saturating_sub(dist).saturating_sub(2)) {
+                    good_cuts += 1;
+                }
             }
         }
     }
 
-    success
+    good_cuts
+}
+
+fn part2<F: Fn(usize) -> bool>(grid: &Racetrack, p: F) -> usize {
+    let mut path = vec![grid.start];
+    let mut prev: Option<(usize, usize)> = None;
+    let mut current = grid.start;
+
+    while current != grid.finish {
+        let next = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+            .into_iter()
+            .find_map(|(dx, dy)| {
+                let n = (
+                    current.0.strict_add_signed(dx),
+                    current.1.strict_add_signed(dy),
+                );
+
+                (Some(n) != prev && grid.get(n).is_some_and(|c| c != b'#')).then_some(n)
+            })
+            .expect("should only be a single path");
+
+        prev = Some(current);
+        current = next;
+        path.push(current);
+    }
+
+    let distances: HashMap<(usize, usize), usize> = path
+        .iter()
+        .enumerate()
+        .map(|(i, cell)| (*cell, i))
+        .collect();
+
+    let mut good_cuts = 0;
+    for (dist, (x, y)) in path.iter().enumerate() {
+        for dy in -20isize..=20 {
+            let rem = 20 - dy.abs();
+            for dx in -rem..=rem {
+                let (Some(x), Some(y)) = (x.checked_add_signed(dx), y.checked_add_signed(dy))
+                else {
+                    continue;
+                };
+
+                let Some(&skip_dist) = distances.get(&(x, y)) else {
+                    continue;
+                };
+
+                // calculate the distance to the skip point
+                let normal_dist = dy.abs() + dx.abs();
+                if p(skip_dist
+                    .saturating_sub(dist)
+                    .saturating_sub_signed(normal_dist))
+                {
+                    good_cuts += 1;
+                }
+            }
+        }
+    }
+
+    good_cuts
 }
 
 fn main() {
     let input = input_bytes!(2024, 20);
 
     let grid = bench("parse", || Racetrack::new(&input));
-    let result = bench("part1", || part1(&grid));
-    println!("{result}");
+    let part1 = bench("part1", || part1(&grid, |d| d >= 100));
+    println!("Part 1: {}", part1);
+
+    let part2 = bench("part2", || part2(&grid, |d| d >= 100));
+    println!("Part 2: {}", part2);
 }
 
 #[test]
 fn test_part1() {
     let input = "###############\n#...#...#.....#\n#.#.#.#.#.###.#\n#S#...#.#.#...#\n#######.#.#.###\n#######.#.#...#\n#######.#.###.#\n###..E#...#...#\n###.#######.###\n#...###...#...#\n#.#####.#.###.#\n#.#...#.#.#...#\n#.#.#.#.#.#.###\n#...#...#...###\n###############";
     let grid = Racetrack::new(input.as_bytes());
-    assert_eq!(part1(&grid), 10);
+
+    let results = [
+        (14, 2),
+        (14, 4),
+        (2, 6),
+        (4, 8),
+        (2, 10),
+        (3, 12),
+        (1, 20),
+        (1, 36),
+        (1, 38),
+        (1, 40),
+        (1, 64),
+    ];
+    for (expected, actual) in results {
+        assert_eq!(part1(&grid, |d| d == actual), expected);
+    }
+
+    // check all cheats values and produce a table
+    for d in 1..=300 {
+        let result = part1(&grid, |x| x == d);
+        if result == 0 {
+            continue;
+        }
+        println!("d={d} -> {result}");
+    }
+
+    // check how many cheats save at least 20 picoseconds
+    let result = part1(&grid, |x| x >= 20);
+    println!("cheats that save at least 20 picoseconds: {result}");
+}
+
+#[test]
+fn test_part2() {
+    let input = "###############\n#...#...#.....#\n#.#.#.#.#.###.#\n#S#...#.#.#...#\n#######.#.#.###\n#######.#.#...#\n#######.#.###.#\n###..E#...#...#\n###.#######.###\n#...###...#...#\n#.#####.#.###.#\n#.#...#.#.#...#\n#.#.#.#.#.#.###\n#...#...#...###\n###############";
+    let grid = Racetrack::new(input.as_bytes());
+
+    let results = [
+        (32, 50),
+        (31, 52),
+        (29, 54),
+        (39, 56),
+        (25, 58),
+        (23, 60),
+        (20, 62),
+        (19, 64),
+        (12, 66),
+        (14, 68),
+        (12, 70),
+        (22, 72),
+        (4, 74),
+        (3, 76),
+    ];
+    for (count, distance) in results {
+        assert_eq!(part2(&grid, |x| x == distance), count, "d={distance}");
+    }
 }
