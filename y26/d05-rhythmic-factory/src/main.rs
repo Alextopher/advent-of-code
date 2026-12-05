@@ -1,13 +1,14 @@
 use aoc::{bench, input_str};
 use itertools::*;
-use rustc_hash::FxHashSet;
+
+const MAX_DISPLAY: usize = 10_000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Instructions {
-    Push(u32),
-    Multiply(u32),
-    Divide(u32),
-    Replace(u32, u32),
+    Push(usize),
+    Multiply(usize),
+    Divide(usize),
+    Replace(usize, usize),
     Oct,
     Bksp,
 }
@@ -21,7 +22,7 @@ fn parse_input(input: &str) -> Vec<Instructions> {
             "bksp" => Instructions::Bksp,
             "oct" => Instructions::Oct,
             _ => {
-                if let Ok(num) = s.parse::<u32>() {
+                if let Ok(num) = s.parse::<usize>() {
                     Instructions::Push(num)
                 } else if let Some(n) = s.strip_prefix('*') {
                     Instructions::Multiply(n.parse().expect("bad multiply operand"))
@@ -42,7 +43,7 @@ fn parse_input(input: &str) -> Vec<Instructions> {
 
 // converts a decimal number to an octal number
 // WITHOUT using a string method, merely arithmetic
-fn oct(mut n: u32) -> u32 {
+fn oct(mut n: usize) -> usize {
     let mut result = 0;
     let mut place = 1;
     // do-while so that 0 still yields one digit
@@ -58,7 +59,7 @@ fn oct(mut n: u32) -> u32 {
 
 // replaces decimal digits in a number
 // WITHOUT using a string method, merely arithmetic
-fn replace(mut n: u32, from: u32, to: u32) -> u32 {
+fn replace(mut n: usize, from: usize, to: usize) -> usize {
     let mut result = 0;
     let mut place = 1;
     // do-while so that a display of 0 still has one digit to replace
@@ -76,7 +77,7 @@ fn replace(mut n: u32, from: u32, to: u32) -> u32 {
     }
 }
 
-fn op(display: u32, inst: &Instructions) -> Option<u32> {
+fn op(display: usize, inst: &Instructions) -> Option<usize> {
     let ans = match inst {
         Instructions::Push(num) => display * 10 + num,
         Instructions::Multiply(num) => display * num,
@@ -87,48 +88,45 @@ fn op(display: u32, inst: &Instructions) -> Option<u32> {
     };
 
     // we don't support more than 4 digits
-    (ans < 10000).then(|| ans)
+    (ans < MAX_DISPLAY).then(|| ans)
 }
 
-fn part1(instructions: &[Instructions]) -> u32 {
-    let mut unique = FxHashSet::default();
+fn solve(instructions: &[Instructions], steps: impl IntoIterator) -> usize {
+    // displays are always < MAX_DISPLAY so a flat table isn't too big
+    let mut seen = [false; MAX_DISPLAY];
+    seen[0] = true;
+
+    let mut sum = 0;
     let mut layer = vec![0];
+    let mut next = Vec::new();
 
-    for _ in 0..3 {
-        layer = layer
-            .iter()
-            .cartesian_product(instructions)
-            .filter_map(|(&display, inst)| op(display, inst))
-            .collect();
-
-        layer.sort_unstable();
-        layer.dedup();
-
-        unique.extend(&layer);
-    }
-
-    unique.iter().sum()
-}
-
-fn part2(instructions: &[Instructions]) -> u32 {
-    let mut stack = vec![0];
-    let mut visited = FxHashSet::default();
-
-    while let Some(n) = stack.pop() {
-        if !visited.insert(n) {
-            continue;
-        }
-
-        for inst in instructions {
-            if let Some(display) = op(n, inst) {
-                if !visited.contains(&display) {
-                    stack.push(display);
+    for _ in steps {
+        next.clear();
+        for (&display, inst) in layer.iter().cartesian_product(instructions) {
+            if let Some(n) = op(display, inst) {
+                if !std::mem::replace(&mut seen[n], true) {
+                    sum += n;
+                    next.push(n);
                 }
             }
         }
+
+        if next.is_empty() {
+            break;
+        }
+
+        std::mem::swap(&mut layer, &mut next);
     }
 
-    visited.into_iter().sum()
+    sum
+}
+
+fn part1(instructions: &[Instructions]) -> usize {
+    solve(instructions, 0..3)
+}
+
+fn part2(instructions: &[Instructions]) -> usize {
+    solve(instructions, 0..)
 }
 
 fn main() {
