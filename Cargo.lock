@@ -287,8 +287,6 @@ name = "d21-keypad-conundrum"
 version = "0.1.0"
 dependencies = [
  "aoc",
- "rustc-hash",
- "smallvec",
 ]
 
 [[package]]
