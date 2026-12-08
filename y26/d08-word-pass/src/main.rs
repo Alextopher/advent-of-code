@@ -62,8 +62,8 @@ fn byte_at(seed: &[u8], pos: usize) -> u8 {
         return seed[pos];
     }
 
-    // 1 + 2 + 3 + ... + k = k(k+1)/2 = offset
-    // k(k+1) / 2 = offset
+    // 1 + 2 + 3 + ... + k = k(k-1)/2 = offset
+    // k(k-1) / 2 = offset
     // k^2 + k - 2*offset = 0
     // k = (1 + sqrt(1 + 4*2*offset)) / 2
     let offset = pos - seed.len();
