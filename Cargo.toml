@@ -79,5 +79,5 @@ members = [
     "y26/d01-dusty-shed",
     "y26/d02-fulminating-farmland",
     "y26/d03-foggy-forest",
-    "y26/d04-perilous-pier", "y23/d18-lavaduct-lagoon", "y24/d20-race-condition", "y26/d05-rhythmic-factory", "y24/d21-keypad-conundrum",
+    "y26/d04-perilous-pier", "y23/d18-lavaduct-lagoon", "y24/d20-race-condition", "y26/d05-rhythmic-factory", "y24/d21-keypad-conundrum", "y26/d06-obscured-airfield", "y26/d07-lava-flows",
 ]
