@@ -255,6 +255,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "d08-word-pass"
+version = "0.1.0"
+dependencies = [
+ "aoc",
+]
+
+[[package]]
 name = "d09-disk-fragmenter"
 version = "0.1.0"
 dependencies = [
