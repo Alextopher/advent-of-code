@@ -107,7 +107,7 @@ fn example() {
     assert_eq!(part1(&challenge), "dceacbed");
 
     challenge.start += 100000000000000;
-    assert_eq!(part2(&challenge), "dceacbed");
+    assert_eq!(part2(&challenge), "edebcaac");
 }
 
 #[test]
